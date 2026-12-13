@@ -157,6 +157,13 @@
     }
   }
 
+  async function fetchCompletionThresholds() {
+    const apiData = await fetchJsonSafe('/api/data/thresholds');
+    const apiRows = Array.isArray(apiData) ? apiData : apiData?.thresholds;
+    if (Array.isArray(apiRows) && apiRows.length > 0) return apiData;
+    return fetchJsonSafe('/completion-100-thresholds.json');
+  }
+
   function applyAffineMatrix(matrix, x, y) {
     if (!matrix) return null;
     if (Array.isArray(matrix)) {
@@ -709,7 +716,7 @@
     const popupEl = document.createElement('div');
     popupEl.className = 'gta6-popup-card gta6-rich-card';
     const subText = m.subtitle ? `<div class="gta6-popup-subtitle">${escapeHtml(m.subtitle)}</div>` : '';
-    const descText = m.desc ? `<p class="gta6-popup-desc">${escapeHtml(m.desc)}</p>` : '';
+    const descText = m.desc ? `<p class="gta6-popup-desc">${escapeHtml(localizedMarkerDescription(m.desc, m.subcatKey || m.catId))}</p>` : '';
     const coordsStr = Number.isFinite(m.wx) ? `${Math.round(m.wx)}, ${Math.round(m.wy)}` : `${m.x.toFixed(3)}, ${m.y.toFixed(3)}`;
     const zStr = Number.isFinite(m.wz) ? `${Math.round(m.wz)}m` : '—';
     const hashRow = m.gameHash ? `<div class="gta6-meta-row"><span>Hash</span><strong>${escapeHtml(m.gameHash)}</strong></div>` : '';
@@ -1270,8 +1277,10 @@
           if (container) container.style.cursor = 'pointer';
           if (this._tooltip) {
             this._tooltip.textContent = hit.type === 'cluster'
-              ? `${hit.count} markers (click to zoom)`
-              : (hit.m?.name || 'Marker');
+              ? (window.LootI18n?.getLang() === 'pt-br'
+                ? `${hit.count} marcadores (clique para ampliar)`
+                : `${hit.count} markers (click to zoom)`)
+              : localizedMapMarkerName(hit.m);
             const oe = ev.originalEvent;
             if (oe && Number.isFinite(oe.clientX) && Number.isFinite(oe.clientY)) {
               this._tooltip.style.left = `${oe.clientX}px`;
@@ -1649,7 +1658,86 @@
 
   function localizedItemName(rawName, category, sub) {
     const raw = String(rawName || '');
-    return window.LootI18n?.getLang() === 'pt-br' ? humanizeItemName(raw, category, sub) : raw;
+    if (window.LootI18n?.getLang() !== 'pt-br') return raw;
+    if (raw.trim().toLowerCase() === 'scoop container') return 'Contêiner SCOOP';
+    return humanizeItemName(raw, category, sub);
+  }
+
+  function localizedMarkerDescription(rawDescription, subcategory) {
+    const raw = String(rawDescription || '');
+    if (window.LootI18n?.getLang() !== 'pt-br') return raw;
+    if (String(subcategory || '').toLowerCase() === 'scoops' && raw.trim().toLowerCase() === 'requires the cut-off tool.') {
+      return 'Requer a ferramenta de corte.';
+    }
+    return raw;
+  }
+
+  function localizedMapMarkerName(marker) {
+    const raw = String(marker?.name || 'Marker');
+    if (window.LootI18n?.getLang() !== 'pt-br') return raw;
+
+    let name = localizedItemName(raw, marker?.category, marker?.sub || marker?.catName);
+    const phraseTranslations = [
+      [/\bBayside Apartments\b/gi, 'Apartamentos Bayside'],
+      [/\bShorefront Bank\b/gi, 'Banco Shorefront'],
+      [/\bFleeca Bank\b/gi, 'Banco Fleeca'],
+      [/\bLombank\b/gi, 'Lombank'],
+      [/\bAhol Street Art\b/gi, 'Arte urbana Ahol'],
+      [/\bParking Garages?\b/gi, 'Estacionamento'],
+      [/\bApartments\b/gi, 'Apartamentos'],
+      [/\bApartment\b/gi, 'Apartamento'],
+      [/\bSafehouses?\b/gi, 'Casa segura'],
+      [/\bGarages?\b/gi, 'Garagem'],
+      [/\bATMs?\b/gi, 'Caixa eletrônico'],
+      [/\bBanks?\b/gi, 'Banco'],
+      [/\bHospitals?\b/gi, 'Hospital'],
+      [/\bMarinas?\b/gi, 'Marina'],
+      [/\bAirports?\b/gi, 'Aeroporto'],
+      [/\bHelipads?\b/gi, 'Heliponto'],
+      [/\bGas Stations?\b/gi, 'Posto de gasolina'],
+      [/\bCar Washes?\b/gi, 'Lava-rápido'],
+      [/\bBus Stops?\b/gi, 'Ponto de ônibus'],
+      [/\bTrain Stations?\b/gi, 'Estação de trem'],
+      [/\bFerry Terminals?\b/gi, 'Terminal de balsa'],
+      [/\bCinemas?\b/gi, 'Cinema'],
+      [/\bGyms?\b/gi, 'Academia'],
+      [/\bNightclubs?\b/gi, 'Casa noturna'],
+      [/\bVehicle Spawns?\b/gi, 'Local de veículo'],
+      [/\bCar Dealerships?\b/gi, 'Concessionária'],
+      [/\bWeapon Pickups?\b/gi, 'Arma coletável'],
+      [/\bBody Armor\b/gi, 'Colete à prova de balas'],
+      [/\bFast Food\b/gi, 'Comida rápida'],
+      [/\bStreet Food\b/gi, 'Comida de rua'],
+      [/\bSide Missions?\b/gi, 'Missão secundária'],
+      [/\bRandom Events?\b/gi, 'Evento aleatório'],
+      [/\bFishing Spots?\b/gi, 'Ponto de pesca'],
+      [/\bShooting Ranges?\b/gi, 'Estande de tiro'],
+      [/\bPayday Loans?\b/gi, 'Empréstimo consignado'],
+      [/\bConvenience Stores?\b/gi, 'Loja de conveniência'],
+      [/\bFire Stations?\b/gi, 'Corpo de bombeiros'],
+      [/\bPolice Stations?\b/gi, 'Delegacia'],
+      [/\bCar Meets?\b/gi, 'Encontro de carros'],
+      [/\bStunt Jumps?\b/gi, 'Salto acrobático'],
+      [/\bStreet Art\b/gi, 'Arte urbana'],
+      [/\bGold Doubloons?\b/gi, 'Dobrão de ouro'],
+      [/\bCollectible Cards?\b/gi, 'Carta colecionável'],
+      [/\bLuxury Watches?\b/gi, 'Relógio de luxo'],
+      [/\bStyle Magazines?\b/gi, 'Revista de estilo'],
+      [/\bBook Swaps?\b/gi, 'Troca de livro'],
+      [/\bCocaine Flamingos?\b/gi, 'Flamingo de cocaína'],
+      [/\bBasketball Hoops?\b/gi, 'Cesta de basquete'],
+      [/\bMurals?\b/gi, 'Mural'],
+      [/\bMeteorites?\b/gi, 'Meteorito'],
+      [/\bHidden Packages?\b/gi, 'Pacote escondido'],
+      [/\bTreasures?\b/gi, 'Tesouro'],
+      [/\bStashes?\b/gi, 'Esconderijo'],
+      [/\bUnder the Bridge\b/gi, 'Sob a ponte'],
+      [/\bUnique Weapons?\b/gi, 'Arma única'],
+      [/\bWeapons?\b/gi, 'Arma'],
+      [/\bSafe\b/gi, 'Cofre']
+    ];
+    for (const [pattern, translation] of phraseTranslations) name = name.replace(pattern, translation);
+    return name;
   }
 
   function humanizeItemName(rawName, category, sub, fallbackIdx = 1) {
@@ -3885,7 +3973,7 @@
       fetchJsonSafe('/api/map/weapons.json'),
       fetchJsonSafe('/api/map/extra_pois.json'),
       fetchJsonSafe('/api/data/markers'),
-      fetchJsonSafe('/api/data/thresholds'),
+      fetchCompletionThresholds(),
       fetchJsonSafe('/api/data/catalog'),
       fetchJsonSafe('/api/calibration'),
       fetchJsonSafe('/api/progress'),
