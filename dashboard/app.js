@@ -721,23 +721,23 @@
     popupEl.innerHTML =
       `<div class="gta6-card-banner${m.screenshotUrl ? ' has-shot' : ''}">` +
       `  ${bannerContent}` +
-      `  <span class="gta6-card-banner-tag">${escapeHtml(m.sectionTitle || m.category)}</span>` +
+      `  <span class="gta6-card-banner-tag">${escapeHtml(translateMapSection(m.sectionTitle || m.category))}</span>` +
       `</div>` +
       `<div class="gta6-card-body">` +
-      `  <div class="gta6-popup-title">${escapeHtml(m.name)}</div>` +
-      `  <div class="gta6-popup-catrow"><span class="gta6-mini-icon">${svgHtml}</span><span>${escapeHtml(m.catName || m.category)}</span></div>` +
+      `  <div class="gta6-popup-title">${escapeHtml(localizedItemName(m.name, m.category, m.catName))}</div>` +
+      `  <div class="gta6-popup-catrow"><span class="gta6-mini-icon">${svgHtml}</span><span>${escapeHtml(translateMapCategory(m.subcatKey || m.catId, m.catName || m.category))}</span></div>` +
       `  ${subText}${descText}` +
       `  <div class="gta6-meta-table">` +
-      `    <div class="gta6-meta-row"><span>Coords</span><strong>${escapeHtml(coordsStr)}</strong></div>` +
-      `    <div class="gta6-meta-row"><span>Elevation</span><strong>${escapeHtml(zStr)}</strong></div>` +
+      `    <div class="gta6-meta-row"><span>${escapeHtml(window.LootI18n?.t('coordinates', 'Coords') || 'Coords')}</span><strong>${escapeHtml(coordsStr)}</strong></div>` +
+      `    <div class="gta6-meta-row"><span>${escapeHtml(window.LootI18n?.t('elevation', 'Elevation') || 'Elevation')}</span><strong>${escapeHtml(zStr)}</strong></div>` +
       `    ${hashRow}` +
       `  </div>` +
       `  <div class="gta6-kv-host"></div>` +
       `  <div class="gta6-card-actions">` +
-      `    <button type="button" class="gta6-found-btn${isFound ? ' is-found' : ''}">${isFound ? '☑ Found' : '☐ Found'}</button>` +
-      `    <button type="button" class="gta6-wp-btn" title="Set in-game GPS Waypoint">📍 Waypoint</button>` +
-      `    ${m.isCustomPin ? '<button type="button" class="gta6-del-note-btn" title="Delete custom note pin">🗑</button>' : ''}` +
-      `    <button type="button" class="gta6-copy-btn" title="Copy coordinates">⌖</button>` +
+      `    <button type="button" class="gta6-found-btn${isFound ? ' is-found' : ''}">${isFound ? '☑ ' + (window.LootI18n?.t('found', 'Found') || 'Found') : '☐ ' + (window.LootI18n?.t('mark_found', 'Mark found') || 'Mark found')}</button>` +
+      `    <button type="button" class="gta6-wp-btn" title="${escapeHtml(window.LootI18n?.t('set_waypoint_title', 'Set in-game GPS Waypoint') || 'Set in-game GPS Waypoint')}">📍 ${escapeHtml(window.LootI18n?.t('waypoint', 'Waypoint') || 'Waypoint')}</button>` +
+      `    ${m.isCustomPin ? `<button type="button" class="gta6-del-note-btn" title="${escapeHtml(window.LootI18n?.t('delete_note_pin', 'Delete custom note pin') || 'Delete custom note pin')}">🗑</button>` : ''}` +
+      `    <button type="button" class="gta6-copy-btn" title="${escapeHtml(window.LootI18n?.t('copy_coordinates', 'Copy coordinates') || 'Copy coordinates')}">⌖</button>` +
       `  </div>` +
       `</div>`;
 
@@ -838,7 +838,9 @@
           if (gh) toggleItemProgress({ category: cat, hash: gh, name: m.name }, nowFound, 'manual', null);
         }
         foundBtn.classList.toggle('is-found', nowFound);
-        foundBtn.textContent = nowFound ? '☑ Found' : '☐ Found';
+        foundBtn.textContent = nowFound
+          ? `☑ ${window.LootI18n?.t('found', 'Found') || 'Found'}`
+          : `☐ ${window.LootI18n?.t('mark_found', 'Mark found') || 'Mark found'}`;
         if (typeof state.refreshSidebarCounts === 'function') state.refreshSidebarCounts();
         if (state.hideFound && nowFound && isOneTimeMarker(m)) {
           state.map.closePopup();
@@ -869,7 +871,7 @@
     if (copyBtn) {
       copyBtn.addEventListener('click', () => {
         navigator.clipboard?.writeText(coordsStr).catch(() => {});
-        showToast(`Copied coords: ${coordsStr}`);
+        showToast(window.LootI18n?.t('copied_coordinates', 'Copied coords: {coords}', { coords: coordsStr }) || `Copied coords: ${coordsStr}`);
       });
     }
 
@@ -1555,6 +1557,33 @@
   function formatSubcategoryLabel(category, rawSub) {
     const s = String(rawSub || '').trim();
     const lo = s.toLowerCase();
+    if (window.LootI18n?.getLang() === 'pt-br') {
+      const translated = {
+        'ahol street art': 'Arte urbana Ahol',
+        'basketball hoops': 'Cestas de basquete',
+        'cocaine flamingos': 'Flamingos de cocaína',
+        'collectible cards': 'Cartas colecionáveis',
+        'gold doubloons': 'Dobrões de ouro',
+        'book swaps': 'Trocas de livros',
+        'luxury watches': 'Relógios de luxo',
+        'style magazines': 'Revistas de estilo',
+        magazines: 'Revistas',
+        "wyman's cars": 'Carros do Wyman',
+        'unique weapons': 'Armas únicas',
+        'weapon pickups': 'Armas coletáveis',
+        'standout vehicles': 'Veículos especiais',
+        'side missions': 'Missões secundárias',
+        'illegal operations': 'Operações ilegais',
+        'random events': 'Eventos aleatórios',
+        'safehouses': 'Casas seguras',
+        'garages': 'Garagens',
+        'fishing spots': 'Pontos de pesca',
+        'basketball hoop': 'Cesta de basquete',
+        'ahol street art #': 'Arte urbana Ahol #'
+      };
+      if (translated[lo]) return translated[lo];
+      if (lo.startsWith('ahol street art #')) return `Arte urbana Ahol #${s.slice('Ahol Street Art #'.length)}`;
+    }
     if (category === 'collectibles') {
       const map = {
         'ahol street art': 'Ahol Street Art',
@@ -1598,9 +1627,49 @@
     return s;
   }
 
+  function translateMapCategory(key, fallback) {
+    const raw = String(fallback || key || '');
+    const lang = window.LootI18n?.getLang();
+    if (lang !== 'pt-br') return raw;
+    const normalizedKey = String(key || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    const translated = window.LootI18n?.t(`mapcat_${normalizedKey}`, raw);
+    if (translated && translated !== `mapcat_${normalizedKey}`) return translated;
+    if (/\bcards$/i.test(raw)) return `${raw.replace(/\s+cards$/i, '')} • cartas`;
+    if (/^standout\s*•/i.test(raw)) return raw.replace(/^standout\s*•/i, 'Especial •');
+    return raw;
+  }
+
+  function translateMapSection(raw) {
+    const title = String(raw || '');
+    const normalized = title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    const aliases = { properties: 'important', collectible_cards: 'cards', food_drink: 'food' };
+    const key = aliases[normalized] || normalized;
+    return window.LootI18n?.t(`mapsection_${key}`, title) || title;
+  }
+
+  function localizedItemName(rawName, category, sub) {
+    const raw = String(rawName || '');
+    return window.LootI18n?.getLang() === 'pt-br' ? humanizeItemName(raw, category, sub) : raw;
+  }
+
   function humanizeItemName(rawName, category, sub, fallbackIdx = 1) {
     const raw = String(rawName || '').trim();
     const cleanSub = formatSubcategoryLabel(category, sub);
+    if (window.LootI18n?.getLang() === 'pt-br') {
+      const translatedPrefixes = [
+        ['Ahol Street Art #', 'Arte urbana Ahol #'],
+        ['Basketball Hoop #', 'Cesta de basquete #'],
+        ['Gold Doubloon #', 'Dobrão de ouro #'],
+        ['Collectible Card #', 'Carta colecionável #'],
+        ['Luxury Watch #', 'Relógio de luxo #'],
+        ['Style Magazine #', 'Revista de estilo #'],
+        ['Book Swap #', 'Troca de livro #'],
+        ['Cocaine Flamingo #', 'Flamingo de cocaína #']
+      ];
+      for (const [from, to] of translatedPrefixes) {
+        if (raw.toLowerCase().startsWith(from.toLowerCase())) return to + raw.slice(from.length);
+      }
+    }
     if (!raw) return `${cleanSub} #${fallbackIdx}`;
 
     // Already clean human-readable name (has spaces and no underscores)
@@ -2243,7 +2312,7 @@
             count: counter.value === '' ? null : Number(counter.value), source: 'manual'
           };
           state.progressMap.set(record.itemKey, record);
-          window.VodkaDB.setProgressItem(record).catch(() => showToast('Could not save playlist count'));
+          window.VodkaDB.setProgressItem(record).catch(() => showToast(window.LootI18n?.t('save_playlist_error', 'Could not save playlist count') || 'Could not save playlist count'));
           renderThresholdsAndOverall();
         });
         item.querySelector('.threshold-nums').replaceChildren(counter, '/' + reqTxt);
@@ -2288,9 +2357,9 @@
     }
     const sorted = Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
     sel.innerHTML =
-      `<option value="all">All categories (${items.length})</option>` +
+      `<option value="all">${escapeHtml(window.LootI18n?.t('all_categories', 'All categories') || 'All categories')} (${items.length})</option>` +
       sorted
-        .map(([k, n]) => `<option value="${escapeHtml(k)}">${escapeHtml(k)} (${n})</option>`)
+        .map(([k, n]) => `<option value="${escapeHtml(k)}">${escapeHtml(formatSubcategoryLabel(state.activeTab, k))} (${n})</option>`)
         .join('');
     if (state.subcatFilter !== 'all' && !counts.has(state.subcatFilter)) {
       state.subcatFilter = 'all';
@@ -2356,7 +2425,7 @@
     let lastGroup = null;
 
     for (const item of slice) {
-      const groupName = String(item.sub || 'Other').trim();
+      const groupName = formatSubcategoryLabel(item.category, String(item.sub || 'Other').trim());
       if (groupName !== lastGroup) {
         lastGroup = groupName;
         const gtr = document.createElement('tr');
@@ -2377,7 +2446,8 @@
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = collected;
-      cb.setAttribute('aria-label', `Mark ${item.name}`);
+      const displayName = localizedItemName(item.name, item.category, item.sub);
+      cb.setAttribute('aria-label', `${window.LootI18n?.t('mark_item', 'Mark') || 'Mark'} ${displayName}`);
       if (item.isChallengeCategory) {
         cb.disabled = true;
         cb.title = window.LootI18n?.t('live_save_progress', 'Live in-game & save progress') || 'Live in-game & save progress';
@@ -2399,7 +2469,7 @@
       } else if (item.desc) {
         extraHtml = `<div class="muted" style="font-size:11px;margin-top:2px;">${escapeHtml(item.desc)}</div>`;
       }
-      tdName.innerHTML = `<span class="cat-row-title"><span class="cat-row-icon">${iconSvg}</span><span>${escapeHtml(item.name)}</span></span>${extraHtml}`;
+      tdName.innerHTML = `<span class="cat-row-title"><span class="cat-row-icon">${iconSvg}</span><span>${escapeHtml(displayName)}</span></span>${extraHtml}`;
 
       const tdSub = document.createElement('td');
       const badge = document.createElement('span');
@@ -2411,7 +2481,7 @@
         badge.textContent = `${item.done}/${item.of}`;
       } else {
         badge.className = 'cat-badge';
-        badge.textContent = item.sub;
+        badge.textContent = formatSubcategoryLabel(item.category, item.sub);
       }
       tdSub.appendChild(badge);
 
@@ -2592,7 +2662,7 @@
       }
       if (typeof state.refreshSidebarCounts === 'function') state.refreshSidebarCounts();
       renderMarkers();
-      if (!silent) showToast(`Synced ${msg.items.length} progress items`);
+      if (!silent) showToast(window.LootI18n?.t('synced_items', 'Synced {count} progress items', { count: msg.items.length }) || `Synced ${msg.items.length} progress items`);
       return;
     }
 
@@ -2650,7 +2720,10 @@
       renderThresholdsAndOverall();
     }
     if (!silent) {
-      showToast(`Auto-marked: ${item.name} (${item.category})`);
+      showToast(window.LootI18n?.t('auto_marked', 'Auto-marked: {name} ({category})', {
+        name: localizedItemName(item.name, item.category, item.sub),
+        category: window.LootI18n?.t(`tab_${item.category}`, item.category)
+      }) || `Auto-marked: ${item.name} (${item.category})`);
       playDiscoveryChime();
     }
   }
@@ -2771,7 +2844,7 @@
       badge.classList.toggle('has-progress', visitedCount > 0);
       if (visitedList.length) {
         const preview = visitedList.slice(0, 10).map((r) => r.name || r.slug).join(', ');
-        badge.title = `${visitedCount}/${totalNamed} regions explored: ${preview}${visitedList.length > 10 ? ' ...' : ''}`;
+        badge.title = `${window.LootI18n?.t('explored_regions_title', '{visited}/{total} regions explored', { visited: visitedCount, total: totalNamed }) || `${visitedCount}/${totalNamed} regions explored`}: ${preview}${visitedList.length > 10 ? ' ...' : ''}`;
       }
     }
 
@@ -2917,7 +2990,7 @@
     try {
       localStorage.setItem(filterStorageKey(), JSON.stringify(filters));
     } catch {
-      showToast('Could not save filter preferences');
+      showToast(window.LootI18n?.t('save_filters_error', 'Could not save filter preferences') || 'Could not save filter preferences');
     }
   }
 
@@ -2961,7 +3034,7 @@
       state.gameSync = localStorage.getItem(key) !== 'false';
     } catch {
       state.gameSync = enabled ?? (id === 'default');
-      showToast('Could not save profile sync settings');
+      showToast(window.LootI18n?.t('save_profile_error', 'Could not save profile sync settings') || 'Could not save profile sync settings');
     }
     document.getElementById('profile-sync').checked = state.gameSync;
   }
@@ -3020,7 +3093,7 @@
         renderCatalogTable(true);
         renderExploredRegions();
       } catch {
-        showToast('Could not load profile progress');
+      showToast(window.LootI18n?.t('load_profile_error', 'Could not load profile progress') || 'Could not load profile progress');
       } finally {
         if (current === revision) state.switchingProfile = false;
       }
@@ -3037,7 +3110,7 @@
       window.VodkaDB.setActiveProfile(select.value);
       await reloadActiveProfile();
       const chosen = select.options[select.selectedIndex];
-      showToast(`Profile switched: ${chosen ? chosen.textContent : select.value}`);
+        showToast(window.LootI18n?.t('profile_switched', 'Profile switched: {name}', { name: chosen ? chosen.textContent : select.value }) || `Profile switched: ${chosen ? chosen.textContent : select.value}`);
     });
 
     if (newBtn) {
@@ -3049,7 +3122,7 @@
         setProfileSync(false);
         refreshDropdown();
         await reloadActiveProfile();
-        showToast(`Created profile: ${created.name}`);
+        showToast(window.LootI18n?.t('profile_created', 'Created profile: {name}', { name: created.name }) || `Created profile: ${created.name}`);
       });
     }
 
@@ -3060,7 +3133,7 @@
         }
         await window.VodkaDB.clearManualProgress();
         await reloadActiveProfile();
-        showToast('Manual marks cleared (auto-detected progress preserved)');
+        showToast(window.LootI18n?.t('manual_marks_cleared', 'Manual marks cleared (auto-detected progress preserved)') || 'Manual marks cleared (auto-detected progress preserved)');
       });
     }
   }
@@ -3151,14 +3224,14 @@
     state.customPins.push(pin);
     saveCustomPinsForProfile();
     renderMarkers();
-    showToast(`Added custom pin: ${pin.name}`);
+    showToast(window.LootI18n?.t('pin_added', 'Added custom pin: {name}', { name: pin.name }) || `Added custom pin: ${pin.name}`);
   }
 
   function removeCustomPin(id) {
     state.customPins = state.customPins.filter((p) => p.id !== id);
     saveCustomPinsForProfile();
     renderMarkers();
-    showToast('Custom note pin removed');
+    showToast(window.LootI18n?.t('pin_removed', 'Custom note pin removed') || 'Custom note pin removed');
   }
 
   function updateWaypointDistance() {
@@ -3208,10 +3281,10 @@
     if (key === state.lastNotifiedPluginSync) return;
     if (ps.status === 'updated' && Array.isArray(ps.updatedFiles) && ps.updatedFiles.length > 0) {
       state.lastNotifiedPluginSync = key;
-      showToast(`✓ In-game plugin auto-updated (${ps.updatedFiles.join(', ')})`);
+      showToast(window.LootI18n?.t('plugin_updated', '✓ In-game plugin auto-updated ({files})', { files: ps.updatedFiles.join(', ') }) || `✓ In-game plugin auto-updated (${ps.updatedFiles.join(', ')})`);
     } else if (ps.status === 'locked') {
       state.lastNotifiedPluginSync = key;
-      showToast('⏳ Close the game to finish auto-updating auto_tracker.asi');
+      showToast(window.LootI18n?.t('close_game_update', '⏳ Close the game to finish updating auto_tracker.asi') || '⏳ Close the game to finish auto-updating auto_tracker.asi');
     }
   }
 
@@ -3227,7 +3300,7 @@
         applyActiveWaypoint(json.waypoint);
         if (!json.gameLive) showToast(window.LootI18n?.t('waypoint_saved_no_live', 'Waypoint saved on the dashboard. No live game telemetry.') || 'Waypoint saved on the dashboard. No live game telemetry.');
         if (json.pluginOutdated) {
-          showToast('⚠ Installed auto_tracker.asi is outdated! Open ⚙ Setup → Install Plugin & restart game.');
+          showToast(window.LootI18n?.t('plugin_outdated', '⚠ auto_tracker.asi is outdated! Open ⚙ Setup → Install Plugin and restart the game.') || '⚠ Installed auto_tracker.asi is outdated! Open ⚙ Setup → Install Plugin & restart game.');
         }
       } else {
         showToast(json?.error || window.LootI18n?.t('waypoint_request_failed', 'Waypoint request failed') || 'Waypoint request failed');
@@ -3320,12 +3393,13 @@
           button.setAttribute('aria-pressed', String(selected));
         });
         syncMapButtons();
+        updateCatalogSubcatDropdown();
+        renderCatalogTable(false);
+        state.refreshSidebarCounts?.();
         const followBtn = document.getElementById('btn-follow');
         if (followBtn) followBtn.textContent = window.LootI18n.t(state.followPlayer ? 'follow_on' : 'follow_off');
-        if (state.lastTelemetry) {
-          const modeEl = document.getElementById('tel-mode');
-          if (modeEl) modeEl.textContent = window.LootI18n.t(state.lastTelemetry.in_vehicle ? 'mode_vehicle' : 'mode_foot');
-        }
+        const modeEl = document.getElementById('tel-mode');
+        if (modeEl) modeEl.textContent = window.LootI18n.t(state.lastTelemetry?.in_vehicle ? 'mode_vehicle' : 'mode_foot');
         window.syncVodkaUILanguage?.();
         const rtEl = document.getElementById('btn-route-mode');
         if (rtEl) rtEl.textContent = window.LootI18n.t(state.routeMode ? 'route_on' : 'route_off');
@@ -3356,7 +3430,7 @@
         routeBtn.textContent = window.LootI18n
           ? window.LootI18n.t(state.routeMode ? 'route_on' : 'route_off')
           : `Route: ${state.routeMode ? 'ON' : 'OFF'}`;
-        showToast(state.routeMode ? 'Route Planner ON: click markers or map to add stops' : 'Route Planner OFF');
+        showToast(window.LootI18n?.t(state.routeMode ? 'route_planner_on' : 'route_planner_off'));
       });
     }
 
@@ -3750,7 +3824,7 @@
       a.download = `gta6-vodka-progress-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Progress exported to JSON');
+      showToast(window.LootI18n?.t('progress_exported', 'Progress exported to JSON') || 'Progress exported to JSON');
     });
 
     document.getElementById('file-import')?.addEventListener('change', async (e) => {
@@ -3769,9 +3843,9 @@
         updateTabCounts();
         renderThresholdsAndOverall();
         renderCatalogTable();
-        showToast(`Imported ${records.length} progress records`);
+        showToast(window.LootI18n?.t('progress_imported', 'Imported {count} progress records', { count: records.length }) || `Imported ${records.length} progress records`);
       } catch (err) {
-        showToast(`Import failed: ${err.message}`);
+        showToast(window.LootI18n?.t('import_failed', 'Import failed: {error}', { error: err.message }) || `Import failed: ${err.message}`);
       } finally {
         e.target.value = '';
       }
@@ -4379,7 +4453,7 @@
               return (
                 `<button type="button" class="g6-subcat-pill${isOn ? ' is-active' : ''}" data-subcat="${escapeHtml(it.key)}">` +
                 `  <span class="g6-subcat-icon">${iconSvg}</span>` +
-                `  <span class="g6-subcat-label">${escapeHtml(it.label)}</span>` +
+                `  <span class="g6-subcat-label">${escapeHtml(translateMapCategory(it.key, it.label))}</span>` +
                 `  <span class="g6-subcat-count">${found}/${total}</span>` +
                 `</button>`
               );
@@ -4389,8 +4463,8 @@
           return (
             `<div class="g6-section" data-sec="${escapeHtml(sec.id)}">` +
             `  <div class="g6-sec-header">` +
-            `    <button type="button" class="g6-sec-toggle" data-sec-collapse="${escapeHtml(sec.id)}"><span class="g6-chevron">▾</span> ${escapeHtml(sec.title)}</button>` +
-            `    <button type="button" class="g6-eye-btn${anyOn ? ' is-on' : ''}" data-sec-eye="${escapeHtml(sec.id)}" title="Show/Hide all ${escapeHtml(sec.title)}">${eyeSvg}</button>` +
+            `    <button type="button" class="g6-sec-toggle" data-sec-collapse="${escapeHtml(sec.id)}"><span class="g6-chevron">▾</span> ${escapeHtml(translateMapSection(sec.title))}</button>` +
+            `    <button type="button" class="g6-eye-btn${anyOn ? ' is-on' : ''}" data-sec-eye="${escapeHtml(sec.id)}" title="${escapeHtml(window.LootI18n?.t('show_hide_all', 'Show/Hide all') || 'Show/Hide all')} ${escapeHtml(translateMapSection(sec.title))}">${eyeSvg}</button>` +
             `  </div>` +
             `  <div class="g6-sec-items">${rowsHtml}</div>` +
             `</div>`
@@ -4549,7 +4623,7 @@
         }
       }
       if (toSave.length && opts.persist !== false) {
-        window.VodkaDB.bulkSetProgress(toSave).catch(() => showToast('Could not save synchronized progress'));
+        window.VodkaDB.bulkSetProgress(toSave).catch(() => showToast(window.LootI18n?.t('save_sync_error', 'Could not save synchronized progress') || 'Could not save synchronized progress'));
       }
 
       // Base vehicles and unique variants require exact IDs for progress.

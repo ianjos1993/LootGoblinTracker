@@ -68,7 +68,7 @@
         </div>
         <button class="btn btn-sm" id="btn-mock-toggle" data-i18n="btn_demo" title="Test live telemetry without launching GTA VI" data-i18n-title="demo_title">▶ Demo</button>
         <button class="btn btn-sm" id="btn-phone-qr" data-i18n="btn_phone" title="Open live map on phone or tablet over Wi-Fi" data-i18n-title="phone_title">📱 Phone</button>
-        <button type="button" class="btn btn-sm btn-update-pill hidden" id="btn-app-update" hidden>⬆ Update</button>
+        <button type="button" class="btn btn-sm btn-update-pill hidden" id="btn-app-update" data-i18n="btn_update" hidden>⬆ Update</button>
         <button class="btn btn-sm btn-accent" id="btn-vodka-setup" data-i18n="btn_setup" title="VODKA &amp; LARPCity Setup, Plugin Installer &amp; Diagnostics" data-i18n-title="setup_title">⚙ Setup</button>
         <button class="btn btn-sm" id="btn-export" data-i18n="btn_export" title="Export progress &amp; settings as JSON" data-i18n-title="export_title">Export JSON</button>
         <label class="btn btn-sm" for="file-import" title="Import progress from JSON" data-i18n-title="import_title">
@@ -87,7 +87,7 @@
           <div class="filter-group">
             <div class="filter-label filter-label-row">
               <span data-i18n="regions">Regions</span>
-              <span class="regions-explored-badge" id="regions-explored-badge" title="Named regions visited in-game" data-i18n-title="regions_visited">0 / 52 explored</span>
+              <span class="regions-explored-badge" id="regions-explored-badge" title="Named regions visited in-game" data-i18n-title="regions_visited" data-i18n="regions_initial">0 / 52 explored</span>
             </div>
             <div class="chip-grid" id="region-chips">
               <button class="chip active" data-region="all" data-i18n="status_all">All</button>
@@ -226,10 +226,10 @@
               placeholder="Search collectibles, weapons, cars, gangs…"
               autocomplete="off"
             />
-            <select id="catalog-subcat-filter" class="select-input" aria-label="Filter by subcategory">
-              <option value="all">All categories</option>
+            <select id="catalog-subcat-filter" class="select-input" aria-label="Filter by subcategory" data-i18n-aria-label="filter_subcategory">
+              <option value="all" data-i18n="all_categories">All categories</option>
             </select>
-            <select id="catalog-status-filter" class="select-input" aria-label="Filter by completion">
+            <select id="catalog-status-filter" class="select-input" aria-label="Filter by completion" data-i18n-aria-label="filter_completion">
               <option value="all" data-i18n="status_all">All</option>
               <option value="remaining" data-i18n="status_remaining">Remaining</option>
               <option value="collected" data-i18n="status_collected">Collected</option>
@@ -257,7 +257,7 @@
       </section>
     </div>
 
-    <nav class="mobile-bottom-nav" id="mobile-nav" aria-label="Mobile Navigation">
+    <nav class="mobile-bottom-nav" id="mobile-nav" aria-label="Mobile Navigation" data-i18n-aria-label="mobile_navigation">
       <button type="button" class="mob-nav-btn active" data-mob-pane="map" data-i18n="mob_map">Map</button>
       <button type="button" class="mob-nav-btn" data-mob-pane="filters" data-i18n="mob_filters">Filters</button>
       <button type="button" class="mob-nav-btn" data-mob-pane="catalog" data-i18n="mob_checklist">Checklist</button>
@@ -302,8 +302,8 @@
         </p>
 
         <div class="runtime-switcher" role="group" aria-label="Runtime Mode" data-i18n-aria-label="runtime_mode" id="runtime-mode-switcher">
-          <button type="button" class="btn btn-sm active" data-runtime-mode="vodka">VODKA (mods\)</button>
-          <button type="button" class="btn btn-sm" data-runtime-mode="larpcity">LARPCity (Larp\bin\)</button>
+          <button type="button" class="btn btn-sm active" data-runtime-mode="vodka" data-i18n="runtime_vodka">VODKA (mods\)</button>
+          <button type="button" class="btn btn-sm" data-runtime-mode="larpcity" data-i18n="runtime_larp">LARPCity (Larp\bin\)</button>
         </div>
 
         <div class="status-pills" id="vodka-status-pills"></div>
