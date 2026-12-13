@@ -1439,9 +1439,11 @@
     if (!stepText) return;
     const n = state.calibPoints.length;
     if (n < 3) {
-      stepText.textContent = `Click point ${n + 1}/3 on the map matching your current in-game position.`;
+      stepText.textContent = window.LootI18n
+        ? window.LootI18n.t('click_calibration', 'Click point {n}/3 on the map matching your current in-game position.', { n: n + 1 })
+        : `Click point ${n + 1}/3 on the map matching your current in-game position.`;
     } else {
-      stepText.textContent = '3 points captured! Open Details to review and save calibration.';
+      stepText.textContent = window.LootI18n?.t('click_calibration_done', '3 points captured! Open Details to review and save calibration.') || '3 points captured! Open Details to review and save calibration.';
     }
   }
 
@@ -1505,7 +1507,7 @@
   async function submitCalibration() {
     if (state.calibPoints.length < 3) return;
     const resultEl = document.getElementById('calib-result');
-    if (resultEl) resultEl.textContent = 'Submitting to /api/calibration…';
+    if (resultEl) resultEl.textContent = window.LootI18n?.t('submitting_calibration', 'Submitting to /api/calibration…') || 'Submitting to /api/calibration…';
 
     try {
       const res = await fetch('/api/calibration', {
@@ -1515,16 +1517,16 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        if (resultEl) resultEl.textContent = `Error: ${data?.error || res.status}`;
+        if (resultEl) resultEl.textContent = `${window.LootI18n?.t('error_prefix', 'Error') || 'Error'}: ${data?.error || res.status}`;
         return;
       }
       applyCalibrationState(data);
       const rmse = typeof data?.rmse === 'number' ? data.rmse.toFixed(5) : 'OK';
-      if (resultEl) resultEl.textContent = `Calibration saved! RMSE: ${rmse}`;
-      showToast(`Calibration saved (RMSE: ${rmse})`);
+      if (resultEl) resultEl.textContent = window.LootI18n?.t('calibration_saved', 'Calibration saved! RMSE: {rmse}', { rmse }) || `Calibration saved! RMSE: ${rmse}`;
+      showToast(window.LootI18n?.t('calibration_toast', 'Calibration saved (RMSE: {rmse})', { rmse }) || `Calibration saved (RMSE: ${rmse})`);
       setCalibrationMode(false);
     } catch (err) {
-      if (resultEl) resultEl.textContent = `Network error: ${err.message}`;
+      if (resultEl) resultEl.textContent = window.LootI18n?.t('network_error', 'Network error: {error}', { error: err.message }) || `Network error: ${err.message}`;
     }
   }
 
@@ -1536,10 +1538,10 @@
     if (statusEl) {
       if (cal.matrix || typeof cal.rmse === 'number') {
         const rmse = typeof cal.rmse === 'number' ? cal.rmse.toFixed(4) : 'OK';
-        statusEl.textContent = `Calibrated • RMSE: ${rmse}`;
+        statusEl.textContent = window.LootI18n?.t('calibrated_rmse', 'Calibrated • RMSE: {rmse}', { rmse }) || `Calibrated • RMSE: ${rmse}`;
         statusEl.classList.add('calibrated');
       } else {
-        statusEl.textContent = 'Uncalibrated';
+        statusEl.textContent = window.LootI18n?.t('uncalibrated', 'Uncalibrated') || 'Uncalibrated';
         statusEl.classList.remove('calibrated');
       }
     }
@@ -2196,7 +2198,7 @@
     if (!list) return;
 
     if (!state.thresholds.length) {
-      list.innerHTML = '<div class="empty-hint">No thresholds loaded.</div>';
+      list.innerHTML = `<div class="empty-hint">${window.LootI18n?.t('status_no_thresholds', 'No thresholds loaded.') || 'No thresholds loaded.'}</div>`;
       return;
     }
 
@@ -2334,7 +2336,7 @@
     });
 
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty-hint">No matching items.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="4" class="empty-hint">${window.LootI18n?.t('no_matching_items', 'No matching items.') || 'No matching items.'}</td></tr>`;
       return;
     }
 
@@ -2378,7 +2380,7 @@
       cb.setAttribute('aria-label', `Mark ${item.name}`);
       if (item.isChallengeCategory) {
         cb.disabled = true;
-        cb.title = 'Live in-game & save progress';
+        cb.title = window.LootI18n?.t('live_save_progress', 'Live in-game & save progress') || 'Live in-game & save progress';
       } else {
         cb.addEventListener('change', () => {
           toggleItemProgress(item, cb.checked, 'manual');
@@ -2419,7 +2421,7 @@
         const jumpBtn = document.createElement('button');
         jumpBtn.type = 'button';
         jumpBtn.className = 'btn-jump-map';
-        jumpBtn.title = 'Show on map';
+        jumpBtn.title = window.LootI18n?.t('show_on_map', 'Show on map') || 'Show on map';
         jumpBtn.textContent = '⌖';
         jumpBtn.addEventListener('click', () => {
           const itemHash = item.hash ? normalizeHash(item.hash) : '';
@@ -2466,7 +2468,7 @@
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
       moreBtn.className = 'btn btn-sm';
-      moreBtn.textContent = `Show more (${slice.length} / ${sorted.length})`;
+      moreBtn.textContent = window.LootI18n?.t('show_more_count', 'Show more ({shown} / {total})', { shown: slice.length, total: sorted.length }) || `Show more (${slice.length} / ${sorted.length})`;
       moreBtn.addEventListener('click', () => {
         state.renderedRowsLimit = (state.renderedRowsLimit || 300) + 400;
         renderCatalogTable(false);
@@ -2567,7 +2569,7 @@
     setTxt('tel-z', Number(pos.z || 0).toFixed(1));
     const deg = ((-Number(msg.heading_rad || 0) * 180) / Math.PI + 360) % 360;
     setTxt('tel-hdg', `${Math.round(deg)}°`);
-    setTxt('tel-mode', msg.in_vehicle ? 'VEHICLE' : 'ON FOOT');
+    setTxt('tel-mode', window.LootI18n?.t(msg.in_vehicle ? 'mode_vehicle' : 'mode_foot') || (msg.in_vehicle ? 'VEHICLE' : 'ON FOOT'));
 
     updatePlayerOnMap(msg);
   }
@@ -2719,13 +2721,13 @@
         applyActiveWaypoint(msg.waypoint || null);
       } else if (msg.type === 'waypoint_ack') {
         if (msg.action === 'set') {
-          showToast(msg.ok && msg.waypoint_active
-            ? '📍 In-game GPS Waypoint set!'
-            : '⚠ In-game GPS waypoint not confirmed');
+        showToast(msg.ok && msg.waypoint_active
+            ? (window.LootI18n?.t('waypoint_set', '📍 In-game GPS Waypoint set!') || '📍 In-game GPS Waypoint set!')
+            : (window.LootI18n?.t('waypoint_not_confirmed', '⚠ In-game GPS waypoint not confirmed') || '⚠ In-game GPS waypoint not confirmed'));
         } else if (msg.action === 'clear') {
           showToast(msg.ok && msg.waypoint_active === false
-            ? 'In-game GPS Waypoint cleared'
-            : '⚠ In-game GPS waypoint clear not confirmed');
+            ? (window.LootI18n?.t('waypoint_cleared', 'In-game GPS Waypoint cleared') || 'In-game GPS Waypoint cleared')
+            : (window.LootI18n?.t('waypoint_clear_not_confirmed', '⚠ In-game GPS waypoint clear not confirmed') || '⚠ In-game GPS waypoint clear not confirmed'));
         }
       } else if (msg.type === 'plugin_sync') {
         handlePluginSyncStatus(msg);
@@ -2765,7 +2767,7 @@
 
     const badge = document.getElementById('regions-explored-badge');
     if (badge) {
-      badge.textContent = `${visitedCount} / ${totalNamed} explored`;
+      badge.textContent = window.LootI18n?.t('explored_regions', '{visited} / {total} explored', { visited: visitedCount, total: totalNamed }) || `${visitedCount} / ${totalNamed} explored`;
       badge.classList.toggle('has-progress', visitedCount > 0);
       if (visitedList.length) {
         const preview = visitedList.slice(0, 10).map((r) => r.name || r.slug).join(', ');
@@ -2828,7 +2830,7 @@
       currentMatches = [...prefixHits, ...subHits].slice(0, 18);
       resultsEl.innerHTML = '';
       if (!currentMatches.length) {
-        resultsEl.innerHTML = '<div class="map-search-empty">No matching markers</div>';
+        resultsEl.innerHTML = `<div class="map-search-empty">${window.LootI18n?.t('no_matching_markers', 'No matching markers') || 'No matching markers'}</div>`;
         showResults();
         return;
       }
@@ -3053,7 +3055,7 @@
 
     if (resetBtn) {
       resetBtn.addEventListener('click', async () => {
-        if (!window.confirm('Reset all manual checkmarks for the active profile? Auto-detected game and save progress will be kept.')) {
+        if (!window.confirm(window.LootI18n?.t('reset_manual_confirm', 'Reset all manual checkmarks for the active profile? Auto-detected game and save progress will be kept.') || 'Reset all manual checkmarks for the active profile? Auto-detected game and save progress will be kept.')) {
           return;
         }
         await window.VodkaDB.clearManualProgress();
@@ -3169,7 +3171,7 @@
       const d = Math.hypot(wp.x - pos.x, wp.y - pos.y);
       distStr = d >= 1000 ? ` (${(d / 1000).toFixed(1)}km)` : ` (${Math.round(d)}m)`;
     }
-    textEl.textContent = `📍 ${wp.name || 'Waypoint'}${distStr}`;
+    textEl.textContent = `📍 ${wp.name || window.LootI18n?.t('waypoint', 'Waypoint') || 'Waypoint'}${distStr}`;
   }
 
   function applyActiveWaypoint(wp) {
@@ -3223,15 +3225,15 @@
       const json = await res.json();
       if (json && json.ok && json.waypoint) {
         applyActiveWaypoint(json.waypoint);
-        if (!json.gameLive) showToast('Waypoint saved on the dashboard. No live game telemetry.');
+        if (!json.gameLive) showToast(window.LootI18n?.t('waypoint_saved_no_live', 'Waypoint saved on the dashboard. No live game telemetry.') || 'Waypoint saved on the dashboard. No live game telemetry.');
         if (json.pluginOutdated) {
           showToast('⚠ Installed auto_tracker.asi is outdated! Open ⚙ Setup → Install Plugin & restart game.');
         }
       } else {
-        showToast(json?.error || 'Waypoint request failed');
+        showToast(json?.error || window.LootI18n?.t('waypoint_request_failed', 'Waypoint request failed') || 'Waypoint request failed');
       }
     } catch (err) {
-      showToast(`Waypoint error: ${err.message}`);
+      showToast(window.LootI18n?.t('waypoint_error', 'Waypoint error: {error}', { error: err.message }) || `Waypoint error: ${err.message}`);
     }
   }
 
@@ -3241,7 +3243,7 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       applyActiveWaypoint(null);
     } catch (err) {
-      showToast(`Waypoint error: ${err.message}`);
+      showToast(window.LootI18n?.t('waypoint_error', 'Waypoint error: {error}', { error: err.message }) || `Waypoint error: ${err.message}`);
     }
   }
 
@@ -3278,7 +3280,7 @@
       clearBtn.hidden = !hasStops;
       if (hasStops) {
         const dStr = totalDist >= 1000 ? `${(totalDist / 1000).toFixed(2)}km` : `${Math.round(totalDist)}m`;
-        clearBtn.textContent = `Clear Route (${state.routePoints.length} • ${dStr})`;
+        clearBtn.textContent = window.LootI18n?.t('clear_route_count', 'Clear Route ({count} • {distance})', { count: state.routePoints.length, distance: dStr }) || `Clear Route (${state.routePoints.length} • ${dStr})`;
       }
     }
   }
@@ -3309,26 +3311,34 @@
       });
     }
 
-    const langBtn = document.getElementById('btn-lang-toggle');
     const syncDynamicI18n = () => {
       if (window.LootI18n) {
         window.LootI18n.apply();
-        if (langBtn) langBtn.textContent = window.LootI18n.getLang().toUpperCase();
+        document.querySelectorAll('[data-lang-select]').forEach((button) => {
+          const selected = button.dataset.langSelect === window.LootI18n.getLang();
+          button.classList.toggle('active', selected);
+          button.setAttribute('aria-pressed', String(selected));
+        });
         syncMapButtons();
+        const followBtn = document.getElementById('btn-follow');
+        if (followBtn) followBtn.textContent = window.LootI18n.t(state.followPlayer ? 'follow_on' : 'follow_off');
+        if (state.lastTelemetry) {
+          const modeEl = document.getElementById('tel-mode');
+          if (modeEl) modeEl.textContent = window.LootI18n.t(state.lastTelemetry.in_vehicle ? 'mode_vehicle' : 'mode_foot');
+        }
+        window.syncVodkaUILanguage?.();
         const rtEl = document.getElementById('btn-route-mode');
         if (rtEl) rtEl.textContent = window.LootI18n.t(state.routeMode ? 'route_on' : 'route_off');
       }
       refreshGameStatusPill();
     };
-    if (langBtn) {
-      langBtn.addEventListener('click', () => {
+    document.querySelectorAll('[data-lang-select]').forEach((langButton) => {
+      langButton.addEventListener('click', () => {
         if (!window.LootI18n) return;
-        const cur = window.LootI18n.getLang();
-        const next = { en: 'ru', ru: 'pt-br', 'pt-br': 'en' }[cur] || 'en';
-        window.LootI18n.setLang(next);
+        window.LootI18n.setLang(langButton.dataset.langSelect);
         syncDynamicI18n();
       });
-    }
+    });
     syncDynamicI18n();
 
     document.getElementById('btn-trail')?.addEventListener('click', () => {
@@ -3644,7 +3654,7 @@
       followBtn.addEventListener('click', () => {
         state.followPlayer = !state.followPlayer;
         followBtn.classList.toggle('active', state.followPlayer);
-        followBtn.textContent = `Follow Player: ${state.followPlayer ? 'ON' : 'OFF'}`;
+        followBtn.textContent = window.LootI18n?.t(state.followPlayer ? 'follow_on' : 'follow_off') || `Follow Player: ${state.followPlayer ? 'ON' : 'OFF'}`;
       });
     }
 

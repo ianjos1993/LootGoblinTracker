@@ -30,7 +30,7 @@
           <span class="ws-dot" id="ws-dot"></span>
           <span id="ws-status" data-i18n="ws_offline">Offline</span>
         </div>
-        <div class="game-pill" id="game-pill" title="Live telemetry from in-game ASI plugin (UDP 8766)">
+        <div class="game-pill" id="game-pill" title="Live telemetry from in-game ASI plugin (UDP 8766)" data-i18n-title="telemetry_title">
           <span class="game-dot" id="game-dot"></span>
           <span id="game-status">Game: Idle</span>
         </div>
@@ -44,7 +44,7 @@
       </div>
 
       <div class="topbar-actions">
-        <div class="overall-progress" title="Overall 100% Completion">
+        <div class="overall-progress" title="Overall 100% Completion" data-i18n-title="overall_completion">
           <div class="overall-label">
             <span data-i18n="progress_100">100% Progress</span>
             <strong id="overall-pct">0.0%</strong>
@@ -54,20 +54,24 @@
           </div>
         </div>
 
-        <div class="view-switcher" role="group" aria-label="Layout Mode">
+        <div class="view-switcher" role="group" aria-label="Layout Mode" data-i18n-aria-label="layout_mode">
           <button class="btn btn-sm active" data-view="split" data-i18n="view_split">Split</button>
           <button class="btn btn-sm" data-view="map" data-i18n="view_map">Map</button>
           <button class="btn btn-sm" data-view="catalog" data-i18n="view_catalog">Checklist</button>
         </div>
 
-        <button class="btn btn-sm" id="btn-sound-toggle" title="Toggle discovery sound chime">🔊</button>
-        <button class="btn btn-sm" id="btn-lang-toggle" title="Switch language EN / RU / PT-BR">EN</button>
-        <button class="btn btn-sm" id="btn-mock-toggle" data-i18n="btn_demo" title="Test live telemetry without launching GTA VI">▶ Demo</button>
-        <button class="btn btn-sm" id="btn-phone-qr" data-i18n="btn_phone" title="Open live map on phone or tablet over Wi-Fi">📱 Phone</button>
+        <button class="btn btn-sm" id="btn-sound-toggle" title="Toggle discovery sound chime" data-i18n-title="toggle_sound">🔊</button>
+        <div class="language-switcher" role="group" aria-label="Language" data-i18n-aria-label="language_label">
+          <button type="button" class="btn btn-sm lang-choice" data-lang-select="en" aria-pressed="false">EN</button>
+          <button type="button" class="btn btn-sm lang-choice" data-lang-select="ru" aria-pressed="false">RU</button>
+          <button type="button" class="btn btn-sm lang-choice" data-lang-select="pt-br" aria-pressed="false">PT-BR</button>
+        </div>
+        <button class="btn btn-sm" id="btn-mock-toggle" data-i18n="btn_demo" title="Test live telemetry without launching GTA VI" data-i18n-title="demo_title">▶ Demo</button>
+        <button class="btn btn-sm" id="btn-phone-qr" data-i18n="btn_phone" title="Open live map on phone or tablet over Wi-Fi" data-i18n-title="phone_title">📱 Phone</button>
         <button type="button" class="btn btn-sm btn-update-pill hidden" id="btn-app-update" hidden>⬆ Update</button>
-        <button class="btn btn-sm btn-accent" id="btn-vodka-setup" data-i18n="btn_setup" title="VODKA &amp; LARPCity Setup, Plugin Installer &amp; Diagnostics">⚙ Setup</button>
-        <button class="btn btn-sm" id="btn-export" data-i18n="btn_export" title="Export progress &amp; settings as JSON">Export JSON</button>
-        <label class="btn btn-sm" for="file-import" title="Import progress from JSON">
+        <button class="btn btn-sm btn-accent" id="btn-vodka-setup" data-i18n="btn_setup" title="VODKA &amp; LARPCity Setup, Plugin Installer &amp; Diagnostics" data-i18n-title="setup_title">⚙ Setup</button>
+        <button class="btn btn-sm" id="btn-export" data-i18n="btn_export" title="Export progress &amp; settings as JSON" data-i18n-title="export_title">Export JSON</button>
+        <label class="btn btn-sm" for="file-import" title="Import progress from JSON" data-i18n-title="import_title">
           <span data-i18n="btn_import">Import JSON</span>
           <input type="file" id="file-import" accept="application/json" hidden />
         </label>
@@ -83,10 +87,10 @@
           <div class="filter-group">
             <div class="filter-label filter-label-row">
               <span data-i18n="regions">Regions</span>
-              <span class="regions-explored-badge" id="regions-explored-badge" title="Named regions visited in-game">0 / 52 explored</span>
+              <span class="regions-explored-badge" id="regions-explored-badge" title="Named regions visited in-game" data-i18n-title="regions_visited">0 / 52 explored</span>
             </div>
             <div class="chip-grid" id="region-chips">
-              <button class="chip active" data-region="all">All</button>
+              <button class="chip active" data-region="all" data-i18n="status_all">All</button>
               <button class="chip" data-region="vice-city">Vice City</button>
               <button class="chip" data-region="port-gellhorn">Port Gellhorn</button>
               <button class="chip" data-region="leonida-keys">Leonida Keys</button>
@@ -109,9 +113,9 @@
           </div>
 
           <div class="filter-group">
-            <div class="filter-label">Map Categories (<span id="marker-count">0</span>)</div>
+            <div class="filter-label"><span data-i18n="map_categories">Map Categories</span> (<span id="marker-count">0</span>)</div>
             <div class="toggle-list" id="category-toggles">
-              <div class="empty-hint">Loading GTA VI map categories…</div>
+              <div class="empty-hint" data-i18n="loading_categories">Loading GTA VI map categories…</div>
             </div>
           </div>
         </section>
@@ -119,10 +123,10 @@
         <section class="panel-section thresholds-section">
           <div class="section-header">
             <h2 class="section-title" data-i18n="thresholds_title">100% Thresholds</h2>
-            <span class="badge-subtle">The Long Road</span>
+            <span class="badge-subtle" data-i18n="long_road">The Long Road</span>
           </div>
           <div class="thresholds-list" id="thresholds-list">
-            <div class="empty-hint">Loading thresholds…</div>
+            <div class="empty-hint" data-i18n="loading_thresholds">Loading thresholds…</div>
           </div>
         </section>
       </aside>
@@ -135,21 +139,21 @@
             <div id="map-search-results" class="map-search-results hidden"></div>
           </div>
           <button class="btn btn-sm" id="btn-follow" data-i18n="follow_off">Follow Player: OFF</button>
-          <button class="btn btn-sm" id="btn-hide-found" data-i18n="hide_found_off" title="Hide collected one-time items while keeping shops, garages &amp; services visible">Hide Found: OFF</button>
+          <button class="btn btn-sm" id="btn-hide-found" data-i18n="hide_found_off" title="Hide collected one-time items while keeping shops, garages &amp; services visible" data-i18n-title="hide_found_title">Hide Found: OFF</button>
           <button class="btn btn-sm active" id="btn-trail" aria-pressed="true" data-i18n="trail_on">Trail: ON</button>
-          <button class="btn btn-sm" id="btn-route-mode" data-i18n="route_off" title="Click markers or map to build a multi-stop route">Route: OFF</button>
+          <button class="btn btn-sm" id="btn-route-mode" data-i18n="route_off" title="Click markers or map to build a multi-stop route" data-i18n-title="route_mode_title">Route: OFF</button>
           <button class="btn btn-sm hidden" id="btn-route-clear" data-i18n="route_clear">Clear Route</button>
           <span class="waypoint-pill hidden" id="waypoint-pill">
-            <span id="waypoint-pill-text">📍 Waypoint</span>
-            <button type="button" id="btn-waypoint-clear" class="waypoint-clear-x" title="Clear GPS Waypoint">×</button>
+            <span id="waypoint-pill-text" data-i18n="waypoint">📍 Waypoint</span>
+            <button type="button" id="btn-waypoint-clear" class="waypoint-clear-x" title="Clear GPS Waypoint" data-i18n-title="clear_waypoint">×</button>
           </span>
           <button class="btn btn-sm btn-accent" id="btn-calibrate" data-i18n="calibrate">3-Point Calibration</button>
           <button class="btn btn-sm" id="btn-clear-trail" data-i18n="clear_trail">Clear Trail</button>
-          <div class="view-switcher" role="group" aria-label="Map Style" id="map-style-switcher">
+          <div class="view-switcher" role="group" aria-label="Map Style" data-i18n-aria-label="map_style" id="map-style-switcher">
             <button class="btn btn-sm active" data-map-style="map" data-i18n="style_day">Day</button>
             <button class="btn btn-sm" data-map-style="night" data-i18n="style_night">Night</button>
           </div>
-          <span class="calib-status" id="calib-status">World-Aligned</span>
+          <span class="calib-status" id="calib-status" data-i18n="world_aligned">World-Aligned</span>
         </div>
 
         <div id="map" class="map-container"></div>
@@ -157,12 +161,12 @@
         <!-- Inline Calibration Banner -->
         <div class="calib-banner hidden" id="calib-banner">
           <div class="calib-banner-text">
-            <strong>3-Point Calibration Active:</strong>
-            <span id="calib-step-text">Click point 1/3 on the map matching your current in-game position.</span>
+            <strong data-i18n="calibration_active">3-Point Calibration Active:</strong>
+            <span id="calib-step-text" data-i18n="click_calibration" data-i18n-param-n="1">Click point 1/3 on the map matching your current in-game position.</span>
           </div>
           <div class="calib-banner-actions">
-            <button class="btn btn-sm" id="btn-calib-modal">Open Details</button>
-            <button class="btn btn-sm btn-danger" id="btn-calib-cancel">Cancel</button>
+            <button class="btn btn-sm" id="btn-calib-modal" data-i18n="open_details">Open Details</button>
+            <button class="btn btn-sm btn-danger" id="btn-calib-cancel" data-i18n="cancel">Cancel</button>
           </div>
         </div>
       </main>
@@ -172,12 +176,12 @@
         <div class="catalog-header">
           <div class="profile-bar">
             <span class="profile-label" data-i18n="profile_label">Profile</span>
-            <select id="profile-select" class="select-input select-sm" aria-label="Playthrough profile"></select>
+            <select id="profile-select" class="select-input select-sm" aria-label="Playthrough profile" data-i18n-aria-label="playthrough_profile"></select>
             <label class="profile-label"><input type="checkbox" id="profile-sync" />
               <span data-i18n="profile_sync">Game sync</span>
             </label>
-            <button type="button" class="btn btn-sm" id="btn-profile-new" data-i18n="profile_new" title="Create new playthrough profile">+ New</button>
-            <button type="button" class="btn btn-sm" id="btn-reset-manual" data-i18n="reset_manual" title="Reset manual checkboxes only (keeps auto-tracked &amp; save progress)">Reset Manual</button>
+            <button type="button" class="btn btn-sm" id="btn-profile-new" data-i18n="profile_new" title="Create new playthrough profile" data-i18n-title="new_profile_title">+ New</button>
+            <button type="button" class="btn btn-sm" id="btn-reset-manual" data-i18n="reset_manual" title="Reset manual checkboxes only (keeps auto-tracked &amp; save progress)" data-i18n-title="reset_manual_title">Reset Manual</button>
           </div>
           <div class="tabs" id="catalog-tabs" role="tablist">
             <button class="tab active" data-tab="collectibles">
@@ -265,13 +269,12 @@
   <div class="modal-backdrop hidden" id="calib-modal" role="dialog" aria-modal="true" aria-labelledby="calib-modal-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="calib-modal-title">3-Point Affine Map Calibration</h3>
-        <button class="btn-icon" id="btn-calib-close" aria-label="Close">×</button>
+        <h3 id="calib-modal-title" data-i18n="calibration_title">3-Point Affine Map Calibration</h3>
+        <button class="btn-icon" id="btn-calib-close" aria-label="Close" data-i18n-aria-label="close">×</button>
       </div>
       <div class="modal-body">
         <p class="modal-desc">
-          Pick 3 widely spaced landmarks on the Leonida map while standing at each landmark in-game.
-          Each map click captures your current live telemetry <code>(X, Y)</code> and normalized map <code>(u, v)</code>.
+          <span data-i18n="calibration_desc">Pick 3 widely spaced landmarks on the Leonida map while standing at each landmark in-game. Each map click captures your current live telemetry (X, Y) and normalized map (u, v).</span>
         </p>
 
         <div class="calib-points-list" id="calib-points-list"></div>
@@ -279,9 +282,9 @@
         <div class="calib-result" id="calib-result"></div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-sm" id="btn-calib-pick-mode">Pick Points on Map</button>
-        <button class="btn btn-sm" id="btn-calib-clear">Reset Points</button>
-        <button class="btn btn-sm btn-accent" id="btn-calib-submit" disabled>Save Calibration</button>
+        <button class="btn btn-sm" id="btn-calib-pick-mode" data-i18n="pick_points">Pick Points on Map</button>
+        <button class="btn btn-sm" id="btn-calib-clear" data-i18n="reset_points">Reset Points</button>
+        <button class="btn btn-sm btn-accent" id="btn-calib-submit" data-i18n="save_calibration" disabled>Save Calibration</button>
       </div>
     </div>
   </div>
@@ -290,15 +293,15 @@
   <div class="modal-backdrop hidden" id="vodka-modal" role="dialog" aria-modal="true" aria-labelledby="vodka-modal-title">
     <div class="modal-card modal-card-lg">
       <div class="modal-header">
-        <h3 id="vodka-modal-title">⚙ VODKA / LARPCity Setup, Plugin Installer &amp; Diagnostics</h3>
-        <button class="btn-icon" id="btn-vodka-close" aria-label="Close">×</button>
+        <h3 id="vodka-modal-title" data-i18n="setup_title">⚙ VODKA / LARPCity Setup, Plugin Installer &amp; Diagnostics</h3>
+        <button class="btn-icon" id="btn-vodka-close" aria-label="Close" data-i18n-aria-label="close">×</button>
       </div>
       <div class="modal-body">
         <p class="modal-desc">
-          Manage your <strong>VODKA</strong> or <strong>LARPCity</strong> installation without PowerShell or CMD. Choose your runtime below, pick your folders, install the telemetry plugin in one click, or run diagnostics.
+          <span data-i18n="setup_desc">Manage your VODKA or LARPCity installation without PowerShell or CMD. Choose your runtime below, pick your folders, install the telemetry plugin in one click, or run diagnostics.</span>
         </p>
 
-        <div class="runtime-switcher" role="group" aria-label="Runtime Mode" id="runtime-mode-switcher">
+        <div class="runtime-switcher" role="group" aria-label="Runtime Mode" data-i18n-aria-label="runtime_mode" id="runtime-mode-switcher">
           <button type="button" class="btn btn-sm active" data-runtime-mode="vodka">VODKA (mods\)</button>
           <button type="button" class="btn btn-sm" data-runtime-mode="larpcity">LARPCity (Larp\bin\)</button>
         </div>
@@ -307,26 +310,26 @@
 
         <div class="setup-grid">
           <label class="setup-field">
-            <span id="label-runtime-dir">VODKA Folder (contains <code>vodka.exe</code> &amp; <code>mods\</code>)</span>
+            <span id="label-runtime-dir" data-i18n="vodka_folder">VODKA Folder (contains <code>vodka.exe</code> &amp; <code>mods\</code>)</span>
             <div class="setup-input-row">
               <input type="text" id="input-vodka-dir" placeholder="C:\Games\VODKA" />
-              <button class="btn btn-sm" type="button" data-browse-target="input-vodka-dir" data-browse-title="Select VODKA / LARPCity folder">Browse…</button>
+              <button class="btn btn-sm" type="button" data-browse-target="input-vodka-dir" data-browse-title="Select VODKA / LARPCity folder" data-i18n="browse" data-i18n-browse-title="browse_runtime">Browse…</button>
             </div>
           </label>
 
           <label class="setup-field">
-            <span>GTA VI Game Folder (optional, for <code>ttdb_graphics.ttpf</code> check)</span>
+            <span data-i18n="game_folder">GTA VI Game Folder (optional, for <code>ttdb_graphics.ttpf</code> check)</span>
             <div class="setup-input-row">
               <input type="text" id="input-game-dir" placeholder="F:\Games\GTA VI" />
-              <button class="btn btn-sm" type="button" data-browse-target="input-game-dir" data-browse-title="Select GTA VI game folder">Browse…</button>
+              <button class="btn btn-sm" type="button" data-browse-target="input-game-dir" data-browse-title="Select GTA VI game folder" data-i18n="browse" data-i18n-browse-title="browse_game">Browse…</button>
             </div>
           </label>
 
           <label class="setup-field">
-            <span>VODKA Saves Folder (auto-detected <code>7952987A</code>)</span>
+            <span data-i18n="saves_folder">VODKA Saves Folder (auto-detected <code>7952987A</code>)</span>
             <div class="setup-input-row">
               <input type="text" id="input-save-dir" placeholder="%LOCALAPPDATA%\larp\data\7952987A" />
-              <button class="btn btn-sm" type="button" data-browse-target="input-save-dir" data-browse-title="Select VODKA 7952987A save folder">Browse…</button>
+              <button class="btn btn-sm" type="button" data-browse-target="input-save-dir" data-browse-title="Select VODKA 7952987A save folder" data-i18n="browse" data-i18n-browse-title="browse_saves">Browse…</button>
             </div>
           </label>
         </div>
@@ -337,13 +340,13 @@
         </div>
         <small>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>)</small>
         <div class="setup-actions-row">
-          <button class="btn btn-sm" id="btn-vodka-save">Save Paths</button>
-          <button class="btn btn-sm btn-accent" id="btn-vodka-deploy">Install Plugin to VODKA</button>
-          <button class="btn btn-sm" id="btn-vodka-diagnose">Run Diagnostics</button>
-          <button class="btn btn-sm" id="btn-update-mapdata" title="Fetch latest locations, screenshots, descriptions &amp; hashes from GitHub">↻ Update Map Data</button>
-          <button class="btn btn-sm" id="btn-check-app-update" data-i18n="btn_check_updates" title="Check GitHub for new tracker updates right now">↻ Check Updates</button>
+          <button class="btn btn-sm" id="btn-vodka-save" data-i18n="save_paths">Save Paths</button>
+          <button class="btn btn-sm btn-accent" id="btn-vodka-deploy" data-i18n="install_plugin_vodka">Install Plugin to VODKA</button>
+          <button class="btn btn-sm" id="btn-vodka-diagnose" data-i18n="run_diagnostics">Run Diagnostics</button>
+          <button class="btn btn-sm" id="btn-update-mapdata" title="Fetch latest locations, screenshots, descriptions &amp; hashes from GitHub" data-i18n="update_map_data" data-i18n-title="update_map_title">↻ Update Map Data</button>
+          <button class="btn btn-sm" id="btn-check-app-update" data-i18n="btn_check_updates" title="Check GitHub for new tracker updates right now" data-i18n-title="check_updates_title">↻ Check Updates</button>
           <label class="btn btn-sm" for="file-vicetrace">
-            Bind ViceTrace.log
+            <span data-i18n="bind_vicetrace">Bind ViceTrace.log</span>
             <input type="file" id="file-vicetrace" accept=".log,.txt" hidden />
           </label>
         </div>
@@ -362,8 +365,8 @@
           <span class="obs-overlay-label" data-i18n="setup_obs_label">OBS / Streamer Widget URL (Transparent Browser Source)</span>
           <div class="setup-input-row">
             <input type="text" id="obs-overlay-url" readonly value="http://127.0.0.1:8080/overlay" />
-            <button type="button" class="btn btn-sm" id="btn-copy-obs-url">Copy</button>
-            <a class="btn btn-sm" href="/overlay" target="_blank" rel="noopener">Open</a>
+            <button type="button" class="btn btn-sm" id="btn-copy-obs-url" data-i18n="copy">Copy</button>
+            <a class="btn btn-sm" href="/overlay" target="_blank" rel="noopener" data-i18n="open">Open</a>
           </div>
         </div>
 
@@ -376,19 +379,19 @@
   <div class="modal-backdrop hidden" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="qr-modal-title">📱 Second-Screen Phone / Tablet Mode</h3>
-        <button class="btn-icon" id="btn-qr-close" aria-label="Close">×</button>
+        <h3 id="qr-modal-title" data-i18n="second_screen_title">📱 Second-Screen Phone / Tablet Mode</h3>
+        <button class="btn-icon" id="btn-qr-close" aria-label="Close" data-i18n-aria-label="close">×</button>
       </div>
       <div class="modal-body qr-modal-body">
         <p class="modal-desc">
-          Scan this QR code or open the address below on any phone, tablet, or second PC connected to the same Wi-Fi network.
+          <span data-i18n="second_screen_desc">Scan this QR code or open the address below on any phone, tablet, or second PC connected to the same Wi-Fi network.</span>
         </p>
         <div class="qr-box">
-          <img id="phone-qr-img" alt="LAN QR Code" width="200" height="200" />
+          <img id="phone-qr-img" alt="LAN QR Code" data-i18n-alt="lan_qr" width="200" height="200" />
         </div>
         <div class="qr-url-row">
-          <a id="phone-lan-url" href="#" target="_blank" rel="noopener">Detecting LAN IP…</a>
-          <button class="btn btn-sm" id="btn-copy-lan-url">Copy URL</button>
+          <a id="phone-lan-url" href="#" target="_blank" rel="noopener" data-i18n="detecting_lan">Detecting LAN IP…</a>
+          <button class="btn btn-sm" id="btn-copy-lan-url" data-i18n="copy_url">Copy URL</button>
         </div>
         <ul class="lan-list" id="phone-lan-list"></ul>
       </div>
@@ -399,26 +402,26 @@
   <div class="modal-backdrop hidden" id="folder-picker-modal" role="dialog" aria-modal="true" aria-labelledby="folder-picker-title">
     <div class="modal-card modal-card-lg fp-modal-card">
       <div class="modal-header">
-        <h3 id="folder-picker-title">Select Folder</h3>
-        <button class="btn-icon" id="btn-fp-close" aria-label="Close">×</button>
+        <h3 id="folder-picker-title" data-i18n="select_folder">Select Folder</h3>
+        <button class="btn-icon" id="btn-fp-close" aria-label="Close" data-i18n-aria-label="close">×</button>
       </div>
       <div class="modal-body">
         <div class="fp-drives-bar" id="fp-drives"></div>
         <div class="fp-path-bar">
-          <button type="button" class="btn btn-sm" id="btn-fp-up" title="Parent folder">⬆ Up</button>
+          <button type="button" class="btn btn-sm" id="btn-fp-up" title="Parent folder" data-i18n="up" data-i18n-title="parent_folder_title">⬆ Up</button>
           <input type="text" id="fp-path-input" placeholder="C:\Games\VODKA" autocomplete="off" />
-          <button type="button" class="btn btn-sm" id="btn-fp-go">Go</button>
+          <button type="button" class="btn btn-sm" id="btn-fp-go" title="Go to the entered path" data-i18n="go" data-i18n-title="go_title">Go</button>
         </div>
         <div class="fp-current-badges" id="fp-current-badges"></div>
         <div class="fp-list" id="fp-list">
-          <div class="empty-hint">Loading folders…</div>
+          <div class="empty-hint" data-i18n="loading_folders">Loading folders…</div>
         </div>
       </div>
       <div class="modal-footer fp-footer">
-        <button type="button" class="btn btn-sm" id="btn-fp-native" title="Try native Windows Open File dialog">🪟 Windows Dialog</button>
+        <button type="button" class="btn btn-sm" id="btn-fp-native" title="Try native Windows Open File dialog" data-i18n="windows_dialog" data-i18n-title="try_windows_dialog">🪟 Windows Dialog</button>
         <div class="fp-footer-right">
-          <button type="button" class="btn btn-sm" id="btn-fp-cancel">Cancel</button>
-          <button type="button" class="btn btn-sm btn-accent" id="btn-fp-select">✓ Select This Folder</button>
+          <button type="button" class="btn btn-sm" id="btn-fp-cancel" data-i18n="cancel">Cancel</button>
+          <button type="button" class="btn btn-sm btn-accent" id="btn-fp-select" data-i18n="select_this_folder">✓ Select This Folder</button>
         </div>
       </div>
     </div>
@@ -429,7 +432,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="upd-modal-title" data-i18n="upd_title">⬆ LootGoblin Tracker Update</h3>
-        <button class="btn-icon" id="btn-upd-close" aria-label="Close">×</button>
+        <button class="btn-icon" id="btn-upd-close" aria-label="Close" data-i18n-aria-label="close">×</button>
       </div>
       <div class="modal-body">
         <div class="upd-meta-grid">

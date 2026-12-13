@@ -4,6 +4,11 @@
 
   let currentRuntimeMode = 'vodka';
   let savedDirectory = '';
+  let mockRunning = false;
+
+  function tr(key, fallback, params) {
+    return window.LootI18n?.t(key, fallback, params) || fallback;
+  }
 
   async function apiJson(url, opts = {}) {
     const res = await fetch(url, {
@@ -37,15 +42,15 @@
     const deployBtn = document.getElementById('btn-vodka-deploy');
 
     if (currentRuntimeMode === 'larpcity') {
-      if (labelEl) labelEl.innerHTML = 'LARPCity Folder (<code>Larp\\</code> or <code>Larp\\bin\\</code> with <code>larp.exe</code>)';
+      if (labelEl) labelEl.textContent = tr('larp_folder', 'LARPCity Folder (contains Larp\\ or Larp\\bin\\ with larp.exe)');
       if (vodkaInput) vodkaInput.placeholder = 'C:\\Games\\Larp (or Larp\\bin)';
       if (saveInput) saveInput.placeholder = '%LOCALAPPDATA%\\larp\\data\\7952987A';
-      if (deployBtn) deployBtn.textContent = 'Install Plugin to LARPCity';
+      if (deployBtn) deployBtn.textContent = tr('install_plugin_larp', 'Install Plugin to LARPCity');
     } else {
-      if (labelEl) labelEl.innerHTML = 'VODKA Folder (contains <code>vodka.exe</code> &amp; <code>mods\\</code>)';
+      if (labelEl) labelEl.textContent = tr('vodka_folder', 'VODKA Folder (contains vodka.exe and mods\\)');
       if (vodkaInput) vodkaInput.placeholder = 'C:\\Games\\VODKA';
       if (saveInput) saveInput.placeholder = 'C:\\Games\\VODKA\\data\\7952987A';
-      if (deployBtn) deployBtn.textContent = 'Install Plugin to VODKA';
+      if (deployBtn) deployBtn.textContent = tr('install_plugin_vodka', 'Install Plugin to VODKA');
     }
   }
 
@@ -55,7 +60,7 @@
     const isLarp = (detected.runtimeMode || currentRuntimeMode) === 'larpcity';
     const lockedPending = Boolean(pluginSync && pluginSync.status === 'locked');
     const asiWarnText = detected.asiInstalled && detected.pluginOutdated
-      ? (lockedPending ? 'Auto-update pending (close game)' : 'Outdated — click Install Plugin!')
+      ? (lockedPending ? tr('pending_close_game', 'Auto-update pending (close game)') : tr('outdated_install_plugin', 'Outdated — click Install Plugin!'))
       : undefined;
     const pills = isLarp
       ? [
@@ -75,7 +80,7 @@
       .map(
         (p) =>
           `<span class="status-pill ${p.ok ? 'pill-ok' : 'pill-warn'}">${p.label}: <strong>${
-            p.warnText || (p.ok ? 'Ready' : 'Not installed')
+            p.warnText || (p.ok ? tr('ready', 'Ready') : tr('not_installed', 'Not installed'))
           }</strong></span>`
       )
       .join('');
@@ -84,11 +89,12 @@
   function updateMockButton(running) {
     const btn = document.getElementById('btn-mock-toggle');
     if (!btn) return;
+    mockRunning = Boolean(running);
     btn.classList.toggle('btn-demo-active', Boolean(running));
-    btn.textContent = running ? '■ Stop Demo' : '▶ Demo';
+    btn.textContent = running ? tr('stop_demo', '■ Stop Demo') : tr('btn_demo', '▶ Demo');
     btn.title = running
-      ? 'Stop simulated Leonida player telemetry'
-      : 'Start simulated Leonida player telemetry (test without launching GTA VI)';
+      ? tr('stop_demo_title', 'Stop simulated Leonida player telemetry')
+      : tr('start_demo_title', 'Start simulated Leonida player telemetry (test without launching GTA VI)');
   }
 
   function showSaveStatus(status) {
@@ -586,6 +592,11 @@
     // Initial config & mock status sync
     refreshVodkaConfig();
   }
+
+  window.syncVodkaUILanguage = () => {
+    applyRuntimeModeUI(currentRuntimeMode);
+    updateMockButton(mockRunning);
+  };
 
   document.addEventListener('DOMContentLoaded', initVodkaUI);
 })();

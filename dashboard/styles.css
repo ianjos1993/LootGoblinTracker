@@ -172,6 +172,28 @@ body {
   gap: 8px;
 }
 
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.language-switcher .lang-choice {
+  min-width: 34px;
+  padding: 4px 6px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.language-switcher .lang-choice.active {
+  background: linear-gradient(90deg, rgba(255, 46, 147, 0.32), rgba(0, 240, 255, 0.2));
+  border-color: rgba(0, 240, 255, 0.55);
+}
+
 .overall-progress {
   width: 150px;
   margin-right: 6px;

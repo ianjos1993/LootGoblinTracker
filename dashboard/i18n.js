@@ -93,6 +93,127 @@
       mob_filters: 'Filters',
       mob_checklist: 'Checklist',
       mob_search: 'Search',
+      language_label: 'Language',
+      mode_vehicle: 'VEHICLE',
+      mode_foot: 'ON FOOT',
+      map_categories: 'Map Categories',
+      telemetry_title: 'Live telemetry from the running ASI plugin (UDP 8766)',
+      overall_completion: 'Overall 100% completion',
+      layout_mode: 'Layout mode',
+      toggle_sound: 'Toggle discovery sound',
+      demo_title: 'Test live telemetry without launching GTA VI',
+      phone_title: 'Open the live map on a phone or tablet over Wi-Fi',
+      export_title: 'Export progress and settings as JSON',
+      import_title: 'Import progress from a JSON file',
+      regions_visited: 'Named regions visited in-game',
+      hide_found_title: 'Hide collected one-time items while keeping shops, garages, and services visible',
+      open_details: 'Open Details',
+      new_profile_title: 'Create a new playthrough profile',
+      reset_manual_title: 'Reset manual checkboxes only, keeping detected and save progress',
+      long_road: 'The Long Road',
+      waypoint: '📍 Waypoint',
+      clear_waypoint: 'Clear GPS Waypoint',
+      world_aligned: 'World-Aligned',
+      click_calibration: 'Click point {n}/3 on the map matching your current in-game position.',
+      calibration_complete: '3 points marked! Open Details to review and save the calibration.',
+      calibration_title: '3-Point Affine Map Calibration',
+      calibration_desc: 'Pick 3 widely spaced landmarks on the Leonida map while standing at each landmark in-game. Each map click captures your current live telemetry (X, Y) and normalized map coordinates (u, v).',
+      pick_points: 'Pick Points on Map',
+      reset_points: 'Reset Points',
+      save_calibration: 'Save Calibration',
+      close: 'Close',
+      setup_title: '⚙ VODKA / LARPCity Setup, Plugin Installer & Diagnostics',
+      setup_desc: 'Manage your VODKA or LARPCity installation without PowerShell or CMD. Choose the runtime, select folders, install the telemetry plugin, or run diagnostics.',
+      runtime_mode: 'Runtime Mode',
+      vodka_folder: 'VODKA Folder (contains vodka.exe and mods\\)',
+      larp_folder: 'LARPCity Folder (contains Larp\\ or Larp\\bin\\ with larp.exe)',
+      game_folder: 'GTA VI Game Folder (optional, to check ttdb_graphics.ttpf)',
+      saves_folder: 'VODKA Saves Folder (7952987A auto-detected)',
+      browse: 'Browse…',
+      browse_runtime: 'Select VODKA / LARPCity folder',
+      browse_game: 'Select GTA VI game folder',
+      browse_saves: 'Select VODKA 7952987A saves folder',
+      save_paths: 'Save Paths',
+      install_plugin_vodka: 'Install Plugin to VODKA',
+      install_plugin_larp: 'Install Plugin to LARPCity',
+      run_diagnostics: 'Run Diagnostics',
+      update_map_data: '↻ Update Map Data',
+      update_map_title: 'Fetch the latest locations, images, descriptions, and hashes from GitHub',
+      check_updates_title: 'Check GitHub for tracker updates now',
+      bind_vicetrace: 'Bind ViceTrace.log',
+      copy: 'Copy',
+      open: 'Open',
+      second_screen_title: '📱 Second-Screen Phone / Tablet Mode',
+      second_screen_desc: 'Scan the QR code or open the address below on a phone, tablet, or second PC connected to the same Wi-Fi network.',
+      lan_qr: 'Local network QR Code',
+      detecting_lan: 'Detecting LAN IP…',
+      copy_url: 'Copy URL',
+      select_folder: 'Select Folder',
+      parent_folder: 'Parent folder',
+      up: '⬆ Up',
+      go: 'Go',
+      loading_folders: 'Loading folders…',
+      failed_open_path: 'Could not open path:',
+      cannot_list_folder: 'Could not list folder:',
+      no_subfolders: 'No subfolders in this directory.',
+      windows_dialog: '🪟 Windows Dialog',
+      try_windows_dialog: 'Try the native Windows folder picker',
+      cancel: 'Cancel',
+      select_this_folder: '✓ Select This Folder',
+      parent_folder_title: 'Parent folder',
+      go_title: 'Go to the entered path',
+      reset_manual_confirm: 'Reset all manual checkboxes for the active profile? Game-detected and save progress will be kept.',
+      status_no_thresholds: 'No thresholds loaded.',
+      no_matching_items: 'No matching items.',
+      live_save_progress: 'Live game and save progress',
+      show_on_map: 'Show on map',
+      show_item_on_map: 'Show item on map',
+      found: 'Found',
+      show_more: 'Show more ({shown} / {total})',
+      explored_regions: '{visited} / {total} explored',
+      no_matching_markers: 'No matching markers',
+      preparing: 'Preparing…',
+      restarting_tracker: 'Restarting LootGoblin Tracker… waiting for the server…',
+      restart_timeout: 'The server took too long to restart. Open LootGoblinTracker.exe and refresh this page if needed.',
+      updated_reloading: 'Updated! Reloading the dashboard…',
+      starting_update: 'Starting local update…',
+      update_failed_start: 'Could not start the update.',
+      update_failed: 'Local update failed.',
+      local_update: 'Local app update',
+      github_release: 'GitHub release',
+      follow_player_prefix: 'Follow Player',
+      stop_demo: '■ Stop Demo',
+      stop_demo_title: 'Stop simulated Leonida player telemetry',
+      start_demo_title: 'Start simulated Leonida player telemetry without launching GTA VI',
+      pending_close_game: 'Automatic update pending (close the game)',
+      outdated_install_plugin: 'Outdated — click Install Plugin!',
+      ready: 'Ready',
+      not_installed: 'Not installed',
+      blocked: 'BLOCKED (=1)',
+      ok: 'OK',
+      click_calibration_done: '3 points marked! Open Details to review and save the calibration.',
+      submitting_calibration: 'Submitting to /api/calibration…',
+      calibration_error: 'Error: {error}',
+      calibration_saved: 'Calibration saved! RMSE: {rmse}',
+      calibration_toast: 'Calibration saved (RMSE: {rmse})',
+      network_error: 'Network error: {error}',
+      calibrated_rmse: 'Calibrated • RMSE: {rmse}',
+      uncalibrated: 'Uncalibrated',
+      found_checkbox: '☑ Found',
+      unfound_checkbox: '☐ Found',
+      show_more_count: 'Show more ({shown} / {total})',
+      copy_success: 'Copied!',
+      runtime_vodka: 'VODKA (mods\\)',
+      runtime_larp: 'LARPCity (Larp\\bin\\)',
+      waypoint_set: '📍 GPS waypoint set in-game!',
+      waypoint_not_confirmed: '⚠ The in-game GPS waypoint was not confirmed',
+      waypoint_cleared: 'In-game GPS waypoint removed',
+      waypoint_clear_not_confirmed: '⚠ Removing the in-game GPS waypoint was not confirmed',
+      waypoint_saved_no_live: 'GPS waypoint saved in the dashboard. No live game telemetry.',
+      waypoint_request_failed: 'Failed to request GPS waypoint',
+      waypoint_error: 'GPS waypoint error: {error}',
+      clear_route_count: 'Clear Route ({count} • {distance})',
+      error_prefix: 'Error',
     },
     ru: {
       brand_sub: 'VODKA Live-телеметрия и трекер прохождения 100%',
@@ -186,16 +307,19 @@
     },
     'pt-br': {
       brand_sub: 'Telemetria ao vivo do VODKA e checklist da jornada',
+      language_label: 'Idioma',
+      btn_demo: '▶ Demonstração',
       ws_offline: 'Desconectado',
       ws_connected: 'Conectado',
       ws_reconnecting: 'Reconectando…',
       game_idle: 'Jogo: inativo',
       game_live: 'Jogo: conectado',
+      mode_vehicle: 'NO VEÍCULO',
+      mode_foot: 'A PÉ',
       progress_100: 'Progresso para 100%',
       view_split: 'Dividido',
       view_map: 'Mapa',
       view_catalog: 'Checklist',
-      btn_demo: '▶ Demonstração',
       btn_phone: '📱 Celular',
       btn_setup: '⚙ Configurações',
       btn_export: 'Exportar JSON',
@@ -273,6 +397,124 @@
       mob_filters: 'Filtros',
       mob_checklist: 'Checklist',
       mob_search: 'Buscar',
+      map_categories: 'Categorias do mapa',
+      telemetry_title: 'Telemetria ao vivo do plugin ASI em execução (UDP 8766)',
+      overall_completion: 'Conclusão geral de 100%',
+      layout_mode: 'Modo de exibição',
+      toggle_sound: 'Ativar ou desativar o som de descoberta',
+      demo_title: 'Testar telemetria ao vivo sem iniciar o GTA VI',
+      phone_title: 'Abrir o mapa ao vivo em um celular ou tablet pela rede Wi-Fi',
+      export_title: 'Exportar progresso e configurações em JSON',
+      import_title: 'Importar progresso de um arquivo JSON',
+      regions_visited: 'Regiões identificadas visitadas no jogo',
+      hide_found_title: 'Ocultar itens únicos já encontrados e manter lojas, garagens e serviços visíveis',
+      open_details: 'Abrir detalhes',
+      new_profile_title: 'Criar um novo perfil de jogo',
+      reset_manual_title: 'Limpar somente as marcações manuais e manter o progresso detectado e dos saves',
+      long_road: 'The Long Road',
+      waypoint: 'Ponto de GPS',
+      clear_waypoint: 'Remover ponto de GPS',
+      world_aligned: 'Alinhado ao mundo',
+      click_calibration: 'Clique no ponto {n}/3 do mapa correspondente à sua posição atual no jogo.',
+      calibration_complete: '3 pontos marcados! Abra os detalhes para revisar e salvar a calibração.',
+      calibration_title: 'Calibração afim do mapa em 3 pontos',
+      calibration_desc: 'Escolha 3 pontos bem afastados no mapa de Leonida, estando em cada local no jogo. Cada clique registra a telemetria atual (X, Y) e as coordenadas normalizadas do mapa (u, v).',
+      pick_points: 'Marcar pontos no mapa',
+      reset_points: 'Limpar pontos',
+      save_calibration: 'Salvar calibração',
+      close: 'Fechar',
+      setup_title: '⚙ Configuração do VODKA / LARPCity, instalação de plugin e diagnóstico',
+      setup_desc: 'Configure a instalação do VODKA ou LARPCity sem PowerShell nem CMD. Escolha o runtime, selecione as pastas, instale o plugin de telemetria ou execute o diagnóstico.',
+      runtime_mode: 'Modo de execução',
+      vodka_folder: 'Pasta do VODKA (contém vodka.exe e mods\\)',
+      larp_folder: 'Pasta do LARPCity (contém Larp\\ ou Larp\\bin\\ com larp.exe)',
+      game_folder: 'Pasta do jogo GTA VI (opcional, para verificar ttdb_graphics.ttpf)',
+      saves_folder: 'Pasta de saves do VODKA (7952987A detectada automaticamente)',
+      browse: 'Procurar…',
+      browse_runtime: 'Selecionar pasta do VODKA / LARPCity',
+      browse_game: 'Selecionar pasta do jogo GTA VI',
+      browse_saves: 'Selecionar pasta de saves 7952987A do VODKA',
+      save_paths: 'Salvar caminhos',
+      install_plugin_vodka: 'Instalar plugin no VODKA',
+      install_plugin_larp: 'Instalar plugin no LARPCity',
+      run_diagnostics: 'Executar diagnóstico',
+      update_map_data: '↻ Atualizar dados do mapa',
+      update_map_title: 'Buscar no GitHub os locais, imagens, descrições e hashes mais recentes',
+      check_updates_title: 'Verificar agora se há atualizações do tracker no GitHub',
+      bind_vicetrace: 'Anexar ViceTrace.log',
+      copy: 'Copiar',
+      open: 'Abrir',
+      second_screen_title: '📱 Modo de segunda tela para celular/tablet',
+      second_screen_desc: 'Leia o QR Code ou abra o endereço abaixo em um celular, tablet ou segundo PC conectado à mesma rede Wi-Fi.',
+      lan_qr: 'QR Code da rede local',
+      detecting_lan: 'Detectando IP da rede…',
+      copy_url: 'Copiar URL',
+      select_folder: 'Selecionar pasta',
+      parent_folder: 'Pasta acima',
+      up: '⬆ Subir',
+      go: 'Ir',
+      loading_folders: 'Carregando pastas…',
+      failed_open_path: 'Não foi possível abrir o caminho:',
+      cannot_list_folder: 'Não foi possível listar a pasta:',
+      no_subfolders: 'Não há subpastas neste diretório.',
+      windows_dialog: '🪟 Janela do Windows',
+      try_windows_dialog: 'Tentar abrir a janela nativa de seleção de arquivos do Windows',
+      cancel: 'Cancelar',
+      select_this_folder: '✓ Selecionar esta pasta',
+      parent_folder_title: 'Pasta pai',
+      go_title: 'Ir para o caminho informado',
+      reset_manual_confirm: 'Limpar todas as marcações manuais do perfil ativo? O progresso detectado pelo jogo e pelos saves será mantido.',
+      status_no_thresholds: 'Nenhuma meta carregada.',
+      no_matching_items: 'Nenhum item correspondente.',
+      live_save_progress: 'Progresso ao vivo do jogo e do save',
+      show_on_map: 'Mostrar no mapa',
+      show_item_on_map: 'Mostrar item no mapa',
+      found: 'Encontrado',
+      show_more: 'Mostrar mais ({shown} / {total})',
+      explored_regions: '{visited} / {total} exploradas',
+      no_matching_markers: 'Nenhum marcador correspondente',
+      preparing: 'Preparando…',
+      restarting_tracker: 'Reiniciando o LootGoblin Tracker… aguardando o servidor…',
+      restart_timeout: 'O servidor demorou para reiniciar. Se necessário, abra LootGoblinTracker.exe e atualize esta página.',
+      updated_reloading: 'Atualizado! Recarregando o painel…',
+      starting_update: 'Iniciando atualização local…',
+      update_failed_start: 'Não foi possível iniciar a atualização.',
+      update_failed: 'Falha na atualização local.',
+      local_update: 'Atualização local no aplicativo',
+      github_release: 'Versão do GitHub',
+      follow_player_prefix: 'Seguir jogador',
+      stop_demo: '■ Parar demonstração',
+      stop_demo_title: 'Parar a simulação de telemetria do jogador em Leonida',
+      start_demo_title: 'Iniciar a simulação de telemetria do jogador em Leonida sem abrir o GTA VI',
+      pending_close_game: 'Atualização automática pendente (feche o jogo)',
+      outdated_install_plugin: 'Desatualizado — clique em Instalar plugin!',
+      ready: 'Pronto',
+      not_installed: 'Não instalado',
+      blocked: 'BLOQUEADO (=1)',
+      ok: 'OK',
+      click_calibration_done: '3 pontos marcados! Abra os detalhes para revisar e salvar a calibração.',
+      submitting_calibration: 'Enviando para /api/calibration…',
+      calibration_error: 'Erro: {error}',
+      calibration_saved: 'Calibração salva! RMSE: {rmse}',
+      calibration_toast: 'Calibração salva (RMSE: {rmse})',
+      network_error: 'Erro de rede: {error}',
+      calibrated_rmse: 'Calibrado • RMSE: {rmse}',
+      uncalibrated: 'Sem calibração',
+      found_checkbox: '☑ Encontrado',
+      unfound_checkbox: '☐ Encontrado',
+      show_more_count: 'Mostrar mais ({shown} / {total})',
+      copy_success: 'Copiado!',
+      runtime_vodka: 'VODKA (mods\\)',
+      runtime_larp: 'LARPCity (Larp\\bin\\)',
+      waypoint_set: '📍 Ponto de GPS definido no jogo!',
+      waypoint_not_confirmed: '⚠ O ponto de GPS do jogo não foi confirmado',
+      waypoint_cleared: 'Ponto de GPS do jogo removido',
+      waypoint_clear_not_confirmed: '⚠ A remoção do ponto de GPS do jogo não foi confirmada',
+      waypoint_saved_no_live: 'Ponto de GPS salvo no painel. Sem telemetria ao vivo do jogo.',
+      waypoint_request_failed: 'Falha ao solicitar ponto de GPS',
+      waypoint_error: 'Erro no ponto de GPS: {error}',
+      clear_route_count: 'Limpar rota ({count} • {distance})',
+      error_prefix: 'Erro',
     },
   };
 
@@ -297,9 +539,16 @@
     return next;
   }
 
-  function t(key, fallback) {
+  function interpolate(value, params = {}) {
+    return String(value).replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name) =>
+      Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match
+    );
+  }
+
+  function t(key, fallback, params) {
     const lang = getLang();
-    return (DICT[lang] && DICT[lang][key]) || (DICT.en && DICT.en[key]) || fallback || key;
+    const value = (DICT[lang] && DICT[lang][key]) || (DICT.en && DICT.en[key]) || fallback || key;
+    return interpolate(value, params);
   }
 
   function apply(lang = getLang()) {
@@ -309,18 +558,40 @@
     doc.documentElement.setAttribute('data-lang', lang);
     doc.querySelectorAll('[data-i18n]').forEach((el) => {
       const k = el.getAttribute('data-i18n');
-      const val = (DICT[lang] && DICT[lang][k]) || DICT.en[k];
-      if (val) el.textContent = val;
+      if (el.dataset.i18nDefault === undefined) el.dataset.i18nDefault = el.textContent;
+      const val = (DICT[lang] && DICT[lang][k]) || DICT.en[k] || el.dataset.i18nDefault;
+      if (val) el.textContent = interpolate(val, el.dataset.i18nParamN ? { n: el.dataset.i18nParamN } : {});
     });
     doc.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
       const k = el.getAttribute('data-i18n-placeholder');
-      const val = (DICT[lang] && DICT[lang][k]) || DICT.en[k];
+      if (el.dataset.i18nPlaceholderDefault === undefined) el.dataset.i18nPlaceholderDefault = el.getAttribute('placeholder') || '';
+      const val = (DICT[lang] && DICT[lang][k]) || DICT.en[k] || el.dataset.i18nPlaceholderDefault;
       if (val) el.setAttribute('placeholder', val);
     });
-    const langBtn = doc.getElementById('btn-lang-toggle');
-    if (langBtn) {
-      langBtn.textContent = lang === 'pt-br' ? 'PT-BR' : lang.toUpperCase();
-    }
+    doc.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      const k = el.getAttribute('data-i18n-title');
+      if (el.dataset.i18nTitleDefault === undefined) el.dataset.i18nTitleDefault = el.getAttribute('title') || '';
+      const val = (DICT[lang] && DICT[lang][k]) || DICT.en[k] || el.dataset.i18nTitleDefault;
+      if (val) el.setAttribute('title', val);
+    });
+    doc.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+      const k = el.getAttribute('data-i18n-aria-label');
+      if (el.dataset.i18nAriaDefault === undefined) el.dataset.i18nAriaDefault = el.getAttribute('aria-label') || '';
+      const val = (DICT[lang] && DICT[lang][k]) || DICT.en[k] || el.dataset.i18nAriaDefault;
+      if (val) el.setAttribute('aria-label', val);
+    });
+    doc.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+      const k = el.getAttribute('data-i18n-alt');
+      if (el.dataset.i18nAltDefault === undefined) el.dataset.i18nAltDefault = el.getAttribute('alt') || '';
+      const val = (DICT[lang] && DICT[lang][k]) || DICT.en[k] || el.dataset.i18nAltDefault;
+      if (val) el.setAttribute('alt', val);
+    });
+    doc.querySelectorAll('[data-i18n-browse-title]').forEach((el) => {
+      const k = el.getAttribute('data-i18n-browse-title');
+      if (el.dataset.i18nBrowseTitleDefault === undefined) el.dataset.i18nBrowseTitleDefault = el.getAttribute('data-browse-title') || '';
+      const val = (DICT[lang] && DICT[lang][k]) || DICT.en[k] || el.dataset.i18nBrowseTitleDefault;
+      if (val) el.setAttribute('data-browse-title', val);
+    });
   }
 
   global.LootI18n = {
