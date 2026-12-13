@@ -3324,7 +3324,8 @@
       langBtn.addEventListener('click', () => {
         if (!window.LootI18n) return;
         const cur = window.LootI18n.getLang();
-        window.LootI18n.setLang(cur === 'en' ? 'ru' : 'en');
+        const next = { en: 'ru', ru: 'pt-br', 'pt-br': 'en' }[cur] || 'en';
+        window.LootI18n.setLang(next);
         syncDynamicI18n();
       });
     }

@@ -184,12 +184,102 @@
       mob_checklist: 'Список',
       mob_search: 'Поиск',
     },
+    'pt-br': {
+      brand_sub: 'Telemetria ao vivo do VODKA e checklist da jornada',
+      ws_offline: 'Desconectado',
+      ws_connected: 'Conectado',
+      ws_reconnecting: 'Reconectando…',
+      game_idle: 'Jogo: inativo',
+      game_live: 'Jogo: conectado',
+      progress_100: 'Progresso para 100%',
+      view_split: 'Dividido',
+      view_map: 'Mapa',
+      view_catalog: 'Checklist',
+      btn_demo: '▶ Demonstração',
+      btn_phone: '📱 Celular',
+      btn_setup: '⚙ Configurações',
+      btn_export: 'Exportar JSON',
+      btn_import: 'Importar JSON',
+      map_filters: 'Filtros do mapa',
+      regions: 'Regiões',
+      quick_presets: 'Filtros rápidos',
+      preset_100: 'Somente 100%',
+      preset_all: 'Tudo',
+      preset_weapons: 'Armas',
+      preset_robberies: 'Roubos',
+      preset_stunts: 'Manobras',
+      preset_collectibles: 'Colecionáveis',
+      thresholds_title: 'Metas para 100%',
+      search_map_ph: 'Buscar pontos no mapa…',
+      follow_off: 'Seguir jogador: não',
+      follow_on: 'Seguir jogador: sim',
+      hide_found_off: 'Ocultar encontrados: não',
+      hide_found_on: 'Ocultar encontrados: sim',
+      trail_off: 'Rastro: não',
+      save_connect: 'Conectar importação do save',
+      save_consent: 'Baixar do GitHub os dados verificados do formato de save usando o projeto Save Garage? Os saves permanecem neste PC.',
+      save_waiting: 'Aguardando um save do modo história',
+      save_loading: 'Lendo save…',
+      unknown_finds: 'Itens encontrados sem nome no catálogo',
+      save_ready: 'Save importado',
+      save_needs_keys: 'Save criptografado. Conecte a importação no PC do tracker.',
+      save_partial: 'Save lido parcialmente',
+      save_header_only: 'Somente cabeçalho lido',
+      save_decode_error: 'Não foi possível ler o save criptografado',
+      save_error: 'Importação indisponível. Confira as configurações no PC do tracker.',
+      trail_on: 'Rastro: sim',
+      playlist_count: 'Informe quantas playlists do jogo foram concluídas. Selecione — para limpar.',
+      route_off: 'Rota: não',
+      route_on: 'Rota: sim',
+      route_clear: 'Limpar rota',
+      calibrate: 'Calibração em 3 pontos',
+      clear_trail: 'Limpar rastro',
+      style_day: 'Dia',
+      style_night: 'Noite',
+      profile_label: 'Perfil',
+      profile_new: '+ Novo',
+      profile_sync: 'Sincronizar com o jogo',
+      reset_manual: 'Limpar marcações manuais',
+      tab_collectibles: 'Colecionáveis',
+      tab_vehicles: 'Veículos',
+      tab_gangs: 'Operações de gangues',
+      tab_robberies: 'Roubos',
+      tab_weapons: 'Armas',
+      tab_challenges: 'Desafios',
+      tab_trophies: 'Troféus',
+      tab_animals: 'Animais',
+      tab_sidemissions: 'Missões secundárias',
+      search_catalog_ph: 'Buscar colecionáveis, armas, veículos, gangues…',
+      status_all: 'Todos',
+      status_remaining: 'Pendentes',
+      status_collected: 'Encontrados',
+      col_done: 'Concluído',
+      col_item: 'Item',
+      col_category: 'Categoria',
+      col_map: 'Mapa',
+      setup_beta_title: 'Avisos de atualizações beta',
+      setup_beta_desc: 'Avisar sobre versões beta (v1.x.0-beta.N), além das versões estáveis.',
+      btn_check_updates: '↻ Verificar atualizações',
+      setup_obs_label: 'URL do widget para OBS/stream (fonte de navegador transparente)',
+      upd_title: '⬆ Atualização do LootGoblin Tracker',
+      upd_current_ver: 'Versão instalada',
+      upd_latest_ver: 'Versão disponível',
+      upd_package_size: 'Tamanho do pacote',
+      upd_sha_note: 'Checksum SHA-256 verificado localmente. Suas configurações e seu progresso serão preservados.',
+      upd_open_github: 'Ver no GitHub',
+      upd_later: 'Depois',
+      upd_install_btn: 'Instalar e reiniciar',
+      mob_map: 'Mapa',
+      mob_filters: 'Filtros',
+      mob_checklist: 'Checklist',
+      mob_search: 'Buscar',
+    },
   };
 
   function getLang() {
     try {
       const saved = global.localStorage.getItem(STORAGE_KEY);
-      if (saved === 'ru' || saved === 'en') return saved;
+      if (saved === 'ru' || saved === 'en' || saved === 'pt-br') return saved;
     } catch {
       // ignore
     }
@@ -197,7 +287,7 @@
   }
 
   function setLang(lang) {
-    const next = lang === 'ru' ? 'ru' : 'en';
+    const next = Object.prototype.hasOwnProperty.call(DICT, lang) ? lang : 'en';
     try {
       global.localStorage.setItem(STORAGE_KEY, next);
     } catch {
@@ -215,6 +305,7 @@
   function apply(lang = getLang()) {
     const doc = global.document;
     if (!doc) return;
+    doc.documentElement.lang = lang;
     doc.documentElement.setAttribute('data-lang', lang);
     doc.querySelectorAll('[data-i18n]').forEach((el) => {
       const k = el.getAttribute('data-i18n');
@@ -228,7 +319,7 @@
     });
     const langBtn = doc.getElementById('btn-lang-toggle');
     if (langBtn) {
-      langBtn.textContent = lang === 'ru' ? 'RU' : 'EN';
+      langBtn.textContent = lang === 'pt-br' ? 'PT-BR' : lang.toUpperCase();
     }
   }
 
