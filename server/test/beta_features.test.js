@@ -79,13 +79,13 @@ test('Beta features: update-check API and UDP gang_slot / checklist / region upd
     const healthRes = await fetch(`${baseUrl}/api/health`);
     assert.equal(healthRes.status, 200);
     const health = await healthRes.json();
-    assert.equal(health.version, '1.3.3');
+    assert.equal(health.version, '1.3.4');
     assert.ok(health.pluginSync && typeof health.pluginSync.status === 'string');
 
     const updRes = await fetch(`${baseUrl}/api/app/update-check?force=1`);
     assert.equal(updRes.status, 200);
     const upd = await updRes.json();
-    assert.equal(upd.currentVersion, '1.3.3');
+    assert.equal(upd.currentVersion, '1.3.4');
     assert.equal(typeof upd.updateAvailable, 'boolean');
     assert.equal(upd.betaChannel, false);
     assert.equal(typeof upd.canSelfUpdate, 'boolean');
@@ -96,7 +96,7 @@ test('Beta features: update-check API and UDP gang_slot / checklist / region upd
     assert.equal(selfUpdStatusRes.status, 200);
     const selfUpdStatus = await selfUpdStatusRes.json();
     assert.equal(selfUpdStatus.state, 'idle');
-    assert.equal(selfUpdStatus.currentVersion, '1.3.3');
+    assert.equal(selfUpdStatus.currentVersion, '1.3.4');
 
     // 1c. GET /api/vodka/list-dirs returns pure-Node drives & directories without hanging
     const repoRoot = path.resolve(__dirname, '..', '..');
@@ -107,7 +107,7 @@ test('Beta features: update-check API and UDP gang_slot / checklist / region upd
     assert.ok(Array.isArray(dirsJson.drives) && dirsJson.drives.length >= 1);
     assert.ok(dirsJson.dirs.some((d) => d.name === 'server') && dirsJson.dirs.some((d) => d.name === 'dashboard'));
 
-    // 1b. GET /api/data/extended, /api/data/thresholds (35 rows), /api/data/catalog (40 gang ops), & GET /overlay return valid v1.3.0 payloads
+    // 1b. GET /api/data/extended, /api/data/thresholds (35 rows), /api/data/catalog, & GET /overlay return valid payloads
     const extRes = await fetch(`${baseUrl}/api/data/extended`);
     assert.equal(extRes.status, 200);
     const ext = await extRes.json();
@@ -137,7 +137,7 @@ test('Beta features: update-check API and UDP gang_slot / checklist / region upd
     assert.ok(ovHtml.includes('LOOTGOBLIN 100%'));
 
     // Connect WebSocket
-    ws = new WebSocket(`ws://127.0.0.1:${info.wsPort}`);
+    ws = new WebSocket(`ws://127.0.0.1:${info.wsPort}`, {origin:baseUrl});
     await new Promise((resolve, reject) => {
       ws.once('open', resolve);
       ws.once('error', reject);
@@ -202,7 +202,7 @@ test('Beta features: update-check API and UDP gang_slot / checklist / region upd
     const wpSetPromise = waitForWsMessage(ws, (m) => m.type === 'waypoint_updated' && m.waypoint && m.waypoint.name === 'Test Waypoint');
     const wpSetRes = await fetch(`${baseUrl}/api/game/waypoint`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { Origin: baseUrl, 'Content-Type': 'application/json' },
       body: JSON.stringify({ x: -100, y: 200, z: 25, name: 'Test Waypoint' }),
     });
     assert.equal(wpSetRes.status, 200);
@@ -232,7 +232,7 @@ test('Beta features: update-check API and UDP gang_slot / checklist / region upd
     assert.equal(wpAckMsg.blip, 77);
 
     const wpDelPromise = waitForWsMessage(ws, (m) => m.type === 'waypoint_updated' && m.waypoint === null);
-    const wpDelRes = await fetch(`${baseUrl}/api/game/waypoint`, { method: 'DELETE' });
+    const wpDelRes = await fetch(`${baseUrl}/api/game/waypoint`, { method: 'DELETE', headers: {Origin:baseUrl} });
     assert.equal(wpDelRes.status, 200);
     await wpDelPromise;
 

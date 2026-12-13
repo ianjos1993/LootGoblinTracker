@@ -42,15 +42,15 @@
     const deployBtn = document.getElementById('btn-vodka-deploy');
 
     if (currentRuntimeMode === 'larpcity') {
-      if (labelEl) labelEl.textContent = tr('larp_folder', 'LARPCity Folder (contains Larp\\ or Larp\\bin\\ with larp.exe)');
-      if (vodkaInput) vodkaInput.placeholder = 'C:\\Games\\Larp (or Larp\\bin)';
+      if (labelEl) labelEl.textContent = tr('larp_folder', 'Pasta do LARPCity (contém Larp\\ ou Larp\\bin\\ com larp.exe)');
+      if (vodkaInput) vodkaInput.placeholder = tr('larp_folder_placeholder', 'C:\\Games\\Larp (ou Larp\\bin)');
       if (saveInput) saveInput.placeholder = '%LOCALAPPDATA%\\larp\\data\\7952987A';
-      if (deployBtn) deployBtn.textContent = tr('install_plugin_larp', 'Install Plugin to LARPCity');
+      if (deployBtn) deployBtn.textContent = tr('install_plugin_larp', 'Instalar plugin no LARPCity');
     } else {
-      if (labelEl) labelEl.textContent = tr('vodka_folder', 'VODKA Folder (contains vodka.exe and mods\\)');
+      if (labelEl) labelEl.textContent = tr('vodka_folder', 'Pasta do VODKA (contém vodka.exe e mods\\)');
       if (vodkaInput) vodkaInput.placeholder = 'C:\\Games\\VODKA';
       if (saveInput) saveInput.placeholder = 'C:\\Games\\VODKA\\data\\7952987A';
-      if (deployBtn) deployBtn.textContent = tr('install_plugin_vodka', 'Install Plugin to VODKA');
+      if (deployBtn) deployBtn.textContent = tr('install_plugin_vodka', 'Instalar plugin no VODKA');
     }
   }
 
@@ -60,7 +60,7 @@
     const isLarp = (detected.runtimeMode || currentRuntimeMode) === 'larpcity';
     const lockedPending = Boolean(pluginSync && pluginSync.status === 'locked');
     const asiWarnText = detected.asiInstalled && detected.pluginOutdated
-      ? (lockedPending ? tr('pending_close_game', 'Auto-update pending (close game)') : tr('outdated_install_plugin', 'Outdated — click Install Plugin!'))
+      ? (lockedPending ? tr('pending_close_game', 'Atualização pendente (feche o jogo)') : tr('outdated_install_plugin', 'Desatualizado — clique em Instalar plugin!'))
       : undefined;
     const pills = isLarp
       ? [
@@ -94,7 +94,7 @@
     btn.textContent = running ? tr('stop_demo', '■ Stop Demo') : tr('btn_demo', '▶ Demo');
     btn.title = running
       ? tr('stop_demo_title', 'Stop simulated Leonida player telemetry')
-      : tr('start_demo_title', 'Start simulated Leonida player telemetry (test without launching GTA VI)');
+      : tr('start_demo_title', 'Iniciar telemetria simulada do jogador (teste sem abrir o jogo)');
   }
 
   function showSaveStatus(status) {
@@ -165,15 +165,16 @@
       };
       if (Array.isArray(data.lan) && data.lan.length > 0) {
         for (const item of data.lan) {
-          appendItem(item.url, item.iface || 'LAN');
+          appendItem(item.url, item.iface || 'Rede local');
         }
       } else {
-        appendItem(data.localUrl, 'localhost only');
+        appendItem(data.localUrl, 'somente neste computador');
       }
     }
   }
 
   function initVodkaUI() {
+    if (!['localhost', '127.0.0.1'].includes(window.location.hostname)) return;
     document.getElementById('btn-connect-saves')?.addEventListener('click', async event => {
       if (!window.confirm(window.LootI18n.t('save_consent'))) return;
       const button = event.currentTarget;

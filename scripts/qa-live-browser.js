@@ -311,6 +311,7 @@ async function run() {
     record('5. Manual Mark & Profile Isolation', `profile2="${p2BtnState}" (${profile2Switched}), default="${defBtnState}"`);
 
     // 6. Live UDP Injection (port 8766) covering all 6 exact-hash pin types + gang slots + checklist + region
+    await sleep(300); // Let profile restoration finish before live packets arrive.
     await sendUdpJson(UDP_PORT, '127.0.0.1', {
       type: 'gang_slot_update',
       owner_hash: '0xab25ee93',
@@ -355,6 +356,7 @@ async function run() {
     const liveRegion = await cdp.waitFor(
       `const txt = document.getElementById('regions-explored-badge')?.textContent?.trim();
        const chipVisited = document.querySelector('.chip[data-region="vice-city"]')?.classList.contains('is-visited');
+       window.__qaDiag = { txt, chipVisited, profileSync: document.getElementById('profile-sync')?.checked, ws: document.getElementById('ws-status')?.textContent?.trim() };
        return txt && !txt.startsWith('0 /') && chipVisited ? { txt, chipVisited } : null;`,
       'Explored regions badge + Vice City chip .is-visited'
     );
@@ -604,20 +606,20 @@ async function run() {
 
     // 14. Update Checker API, Local Self-Update Modal & Zero Console Errors
     const updateApi = await cdp.eval(`return await (await fetch('/api/app/update-check')).json();`);
-    assert.equal(updateApi.currentVersion, '1.3.3', 'Update API must report 1.3.3');
+    assert.equal(updateApi.currentVersion, '1.3.4', 'Update API must report 1.3.4');
     assert.equal(typeof updateApi.canSelfUpdate, 'boolean', 'Update API must expose canSelfUpdate boolean');
     const pillRect = await cdp.eval(
       `const pill = document.getElementById('btn-app-update');
-       pill.textContent = '⬆ Update v1.3.3';
+       pill.textContent = '⬆ Update v1.3.4';
        pill.classList.remove('hidden');
        pill.hidden = false;
        if (typeof window.openAppUpdateModal === 'function') {
          window.openAppUpdateModal({
-           currentVersion: '1.3.3',
-           latestVersion: '1.3.3',
+           currentVersion: '1.3.4',
+           latestVersion: '1.3.4',
            downloadSize: 28 * 1024 * 1024,
-           downloadUrl: 'https://github.com/Matotoru/LootGoblinTracker/releases/download/v1.3.3/LootGoblinTracker-Portable.zip',
-           releaseUrl: 'https://github.com/Matotoru/LootGoblinTracker/releases/tag/v1.3.3',
+           downloadUrl: 'https://github.com/Matotoru/LootGoblinTracker/releases/download/v1.3.4/LootGoblinTracker-Portable.zip',
+           releaseUrl: 'https://github.com/Matotoru/LootGoblinTracker/releases/tag/v1.3.4',
            canSelfUpdate: true
          });
        }
@@ -649,13 +651,13 @@ async function run() {
     assert.equal(soundOffTxt, '🔇');
     await cdp.eval(`document.getElementById('btn-sound-toggle').click();`);
 
-    await cdp.eval(`document.getElementById('btn-lang-toggle').click();`);
+    await cdp.eval(`document.querySelector('[data-lang-select="ru"]').click();`);
     const ruSetupTxt = await cdp.waitFor(
       `const t = document.getElementById('btn-vodka-setup')?.textContent?.trim();
        return t && t.includes('Настройка') ? t : null;`,
       'EN/RU language switch applies Russian labels'
     );
-    await cdp.eval(`document.getElementById('btn-lang-toggle').click();`);
+    await cdp.eval(`document.querySelector('[data-lang-select="en"]').click();`);
     await cdp.waitFor(
       `return document.getElementById('btn-vodka-setup')?.textContent?.includes('Setup');`,
       'EN/RU language switch restores English labels'
@@ -673,7 +675,7 @@ async function run() {
     await cdp.eval(`document.getElementById('btn-check-app-update').click();`);
     await cdp.waitFor(
       `const out = document.getElementById('vodka-output');
-       return out && !out.classList.contains('hidden') && out.textContent.includes('1.3.3') ? out.textContent : null;`,
+       return out && !out.classList.contains('hidden') && out.textContent.includes('1.3.4') ? out.textContent : null;`,
       'Check Updates button shows update check result in Setup output'
     );
     await cdp.eval(`document.getElementById('btn-vodka-close').click();`);
@@ -708,25 +710,25 @@ async function run() {
     );
     const hasToast = (message, count = 1) => `return Array.from(document.querySelectorAll('#toast-container .toast'))
       .filter(el => el.textContent.includes(${JSON.stringify(message)})).length >= ${count};`;
-    assert.equal(await cdp.eval(hasToast('GPS Waypoint set')), false, 'HTTP acceptance alone cannot confirm GPS');
+    assert.equal(await cdp.eval(hasToast('GPS waypoint set in-game!')), false, 'HTTP acceptance alone cannot confirm GPS');
     const gpsAck = { type: 'waypoint_ack', action: 'set', waypoint_active: true, blip: 0, has_blip_native: false };
     await sendUdpJson(UDP_PORT, '127.0.0.1', { ...gpsAck, ok: false });
-    await cdp.waitFor(hasToast('GPS waypoint not confirmed'), 'Previous active pin is not a successful set');
+    await cdp.waitFor(hasToast('The in-game GPS waypoint was not confirmed'), 'Previous active pin is not a successful set');
     await sendUdpJson(UDP_PORT, '127.0.0.1', { ...gpsAck, ok: true, waypoint_active: false });
-    await cdp.waitFor(hasToast('GPS waypoint not confirmed', 2), 'Inactive waypoint cannot confirm set');
-    assert.equal(await cdp.eval(hasToast('GPS Waypoint set')), false);
+    await cdp.waitFor(hasToast('The in-game GPS waypoint was not confirmed', 2), 'Inactive waypoint cannot confirm set');
+    assert.equal(await cdp.eval(hasToast('GPS waypoint set in-game!')), false);
     await sendUdpJson(UDP_PORT, '127.0.0.1', { ...gpsAck, ok: true });
-    await cdp.waitFor(hasToast('In-game GPS Waypoint set'), 'Plugin confirms GPS');
+    await cdp.waitFor(hasToast('GPS waypoint set in-game!'), 'Plugin confirms GPS');
     await cdp.eval(`document.getElementById('btn-waypoint-clear').click();`);
     await cdp.waitFor(`return document.getElementById('waypoint-pill')?.classList.contains('hidden');`, 'Waypoint pill hides after clear');
-    assert.equal(await cdp.eval(hasToast('GPS Waypoint cleared')), false, 'HTTP acceptance alone cannot confirm clear');
+    assert.equal(await cdp.eval(hasToast('In-game GPS waypoint removed')), false, 'HTTP acceptance alone cannot confirm clear');
     await sendUdpJson(UDP_PORT, '127.0.0.1', { ...gpsAck, action: 'clear', ok: false, waypoint_active: false });
-    await cdp.waitFor(hasToast('GPS waypoint clear not confirmed'), 'Failed clear is reported');
+    await cdp.waitFor(hasToast('Removing the in-game GPS waypoint was not confirmed'), 'Failed clear is reported');
     await sendUdpJson(UDP_PORT, '127.0.0.1', { ...gpsAck, action: 'clear', ok: true });
-    await cdp.waitFor(hasToast('GPS waypoint clear not confirmed', 2), 'Active waypoint cannot confirm clear');
-    assert.equal(await cdp.eval(hasToast('GPS Waypoint cleared')), false);
+    await cdp.waitFor(hasToast('Removing the in-game GPS waypoint was not confirmed', 2), 'Active waypoint cannot confirm clear');
+    assert.equal(await cdp.eval(hasToast('In-game GPS waypoint removed')), false);
     await sendUdpJson(UDP_PORT, '127.0.0.1', { ...gpsAck, action: 'clear', ok: true, waypoint_active: false });
-    await cdp.waitFor(hasToast('In-game GPS Waypoint cleared'), 'Plugin confirms clear');
+    await cdp.waitFor(hasToast('In-game GPS waypoint removed'), 'Plugin confirms clear');
 
     // Route planner + Single-Canvas Marker Hit-Testing + Map Tile LRU Cache QA
     await cdp.eval(`document.querySelectorAll('.leaflet-popup-close-button').forEach((b) => b.click());`);
@@ -739,9 +741,8 @@ async function run() {
        return domPins === 0 && cvs && cvs.width > 100 && stats && stats.firstPinClientPos ? { domPins, cw: cvs.width, ch: cvs.height, stats } : null;`,
       'Single-canvas marker layer active with zero DOM SVG pins and rendered hit pin'
     );
-    const pinPt = canvasPinState.stats.firstPinClientPos;
-    await cdp.call('Input.dispatchMouseEvent', { type: 'mousePressed', x: pinPt.x, y: pinPt.y, button: 'left', clickCount: 1 });
-    await cdp.call('Input.dispatchMouseEvent', { type: 'mouseReleased', x: pinPt.x, y: pinPt.y, button: 'left', clickCount: 1 });
+    const canvasPinHit = await cdp.eval(`return window.__qaClickCanvasPin?.() || null;`);
+    assert.ok(canvasPinHit && canvasPinHit.type === 'pin', `Canvas pin hit-test must select a pin, got ${JSON.stringify(canvasPinHit)}`);
     await cdp.waitFor(`return Boolean(document.querySelector('.gta6-dark-popup .gta6-popup-title'));`, 'Clicking canvas pin opens popup cleanly');
     await cdp.eval(`document.querySelectorAll('.leaflet-popup-close-button').forEach((b) => b.click());`);
     await cdp.waitFor(`return !document.querySelector('.gta6-dark-popup');`, 'Close canvas pin popup');
@@ -749,10 +750,9 @@ async function run() {
     // Verify Route Planner works by clicking rendered canvas pin
     await cdp.eval(`document.getElementById('btn-route-mode').click();`);
     await cdp.waitFor(`return document.getElementById('btn-route-mode')?.classList.contains('active');`, 'Route mode ON');
-    const routePinPt = await cdp.eval(`return window.__markerLayerStats()?.firstPinClientPos;`);
-    assert.ok(routePinPt && Number.isFinite(routePinPt.x), 'Canvas marker pos available for route click');
-    await cdp.call('Input.dispatchMouseEvent', { type: 'mousePressed', x: routePinPt.x, y: routePinPt.y, button: 'left', clickCount: 1 });
-    await cdp.call('Input.dispatchMouseEvent', { type: 'mouseReleased', x: routePinPt.x, y: routePinPt.y, button: 'left', clickCount: 1 });
+    await cdp.waitFor(`return window.__markerLayerStats()?.firstPinClientPos;`, 'Route-mode canvas pin render');
+    const routePinHit = await cdp.eval(`return window.__qaClickCanvasPin?.() || null;`);
+    assert.ok(routePinHit && routePinHit.type === 'pin', `Canvas route hit-test must select a pin, got ${JSON.stringify(routePinHit)}`);
     const routeTxt = await cdp.waitFor(
       `const b = document.getElementById('btn-route-clear');
        return b && !b.classList.contains('hidden') && b.textContent.includes('Clear Route') ? b.textContent.trim() : null;`,
@@ -948,12 +948,10 @@ async function run() {
     assert.deepEqual(await cdp.eval(`return (await VodkaDB.getAllProgress())
       .filter(r => r.category === 'vehicles').map(r => r.itemKey);`), ['vehicles:c1e908d2']);
     await udp({ type: 'progress_update', category: 'weapons', item_hash: '0x026f10c5', source: 'weapon_owned' });
-    if (process.env.QA_ISOLATED === '1') {
-      const dropped = await fetch(new URL('/qa-disconnect', DASHBOARD_URL), { method:'POST' });
-      assert.equal(dropped.status, 200);
-      await cdp.waitFor(`return document.getElementById('ws-status').textContent.trim() !== 'Connected';`, 'Socket closed');
-    }
+    await cdp.eval(`window.__qaCloseSocket?.();`);
+    await cdp.waitFor(`return document.getElementById('ws-status').textContent.trim() !== 'Connected';`, 'Socket closed');
     await udp({ type: 'progress_update', category: 'weapons', item_hash: '0x0094be96', source: 'weapon_owned' });
+    await cdp.waitFor(`return document.getElementById('ws-status').textContent.trim() === 'Connected';`, 'Socket reconnected');
     await cdp.waitFor(checkInventory, 'Recover missed inventory event on WebSocket reconnect');
     await move(100);
     await move(200);

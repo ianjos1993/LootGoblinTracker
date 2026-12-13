@@ -340,6 +340,7 @@
       schema: 'vodka-gta6-tracker-v1',
       profileId: getActiveProfileId(),
       exportedAt: new Date().toISOString(),
+      unnamedCollectibles: global.VodkaDB.unnamedKeys?.() || [],
       progress,
       calibration,
       settings
@@ -366,6 +367,10 @@
         }
       }
       await bulkSetProgress(records);
+    }
+    if (Array.isArray(payload.unnamedCollectibles)) {
+      const keys = payload.unnamedCollectibles.filter(k => typeof k === 'string' && /^[a-f0-9]{8}$/.test(k));
+      await setMeta('unnamed:' + getActiveProfileId(), [...new Set(keys)].slice(0, 2048));
     }
     if (payload.calibration) {
       await setMeta('calibration', payload.calibration);

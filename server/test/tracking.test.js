@@ -32,7 +32,7 @@ async function setup(t) {
   }
   async function waypoint(x, y) {
     const r = await fetch(base + '/api/game/waypoint', {
-      method: 'POST', body: JSON.stringify({ x, y }), headers: { 'Content-Type': 'application/json' }
+      method: 'POST', body: JSON.stringify({ x, y }), headers: { Origin: base, 'Content-Type': 'application/json' }
     });
     assert.equal(r.status, 200);
   }
@@ -108,4 +108,45 @@ with patch.object(compendium, 'read', return_value={'types':[cars,{'group':'weap
   assert.deepEqual(fallback, vehicles);
   assert.equal(partial.inventoryUnavailable, true);
   assert.deepEqual(partial.weapons, ['11223344']);
+});
+
+test('preset identity, duplicate map locations and indexed collectible groups', () => {
+  const script = `
+import sys, json
+sys.path.insert(0,sys.argv[1])
+import save_parser_bridge as bridge
+from unittest.mock import patch
+import compendium, collectibles2 as coll
+catalog = bridge.build_catalog_meta()
+cars = {'group':'vehicles', 'entries':[], 'otherListed':[
+    {'id':'6a3806d9','flag':1},{'id':'094d3020','flag':0},{'id':'c1e908d2','flag':1}]}
+with patch.object(compendium,'read',return_value={'types':[cars]}):
+    ep = bridge.extract_from_jsav_bytes(b'{}')[-1]
+rows = [x for x in catalog['standouts'] if x['id'] in ep['standouts']]
+assert len(rows)==1 and rows[0]['label']=='Gold Rush Tempesta'
+assert set(rows[0]['locations'])=={'standout-vehicle-090','standout-vehicle-240'}
+assert not set(ep['standouts']).intersection(ep['vehicles'])
+assert len(catalog['extraCollectibles'])==151
+assert all(row['locations'] for row in catalog['standouts'] if row['label'] in
+           ['Peacock Sovereign', 'Cheshire Rebel', 'Tormentor Street Blazer', "She's All That Blista"])
+locations = [loc for row in catalog['standouts'] for loc in row['locations']]
+assert len(locations)==len(set(locations)) and len(locations)>=200
+assert {row['id'] for row in catalog['extraCollectibles']} == {
+    bridge.norm_hash(k) for k in [*coll.SCAN146,*coll.DOUBLOONS_OCIO,*coll.MAGAZINE_UNNAMED.values()]}
+assert len([r for r in catalog['standouts'] if r['label']=='Independence Boomazoom'])==1
+assert bridge.standout_presets()[0]['f7f4b8ee']=='Independence Boomazoom'
+import garage, featurelib
+tabs = {'U': {'pos': {0x01832c64:[0], coll.SCAN146[0]:[1], coll.SCAN146[1]:[2]}}}
+with patch.object(featurelib, 'Save'), patch.object(coll, '_tables', return_value=tabs), patch.object(coll, '_entry', side_effect=[(1,5),(2,7),(0,0)]), patch.object(garage, '_view', return_value={'vehicles':[{'cols':{garage.V_PRESET:0x52d5b685}}, {'cols':{garage.V_PRESET:0}}]}):
+    found, _, _, _, binary = bridge.extract_from_jsav_bytes(b'JSAV')
+assert binary['standouts']==['52d5b685']
+assert binary['unnamedCollectibles']==['01832c64']
+assert {r['hash'] for r in found if r['category']=='collectible'}=={'01832c64',bridge.norm_hash(coll.SCAN146[0])}
+print(json.dumps([len(catalog['standouts']), len(ep['standouts'])]))
+`;
+  const result = require('node:child_process').execFileSync('python',
+    ['-c', script, require('node:path').resolve(__dirname, '..')], {encoding:'utf8'});
+  const [total,found] = JSON.parse(result);
+  assert.ok(total >= 200);
+  assert.equal(found,1);
 });

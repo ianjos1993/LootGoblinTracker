@@ -64,7 +64,24 @@ test('E2E: HTTP APIs, calibration broadcast, ping/pong, and mock_player UDP -> W
     // 1. GET /api/health + CORS header check
     const healthRes = await fetch(`${baseUrl}/api/health`);
     assert.equal(healthRes.status, 200);
-    assert.equal(healthRes.headers.get('access-control-allow-origin'), '*');
+    assert.equal(healthRes.headers.get('access-control-allow-origin'), null);
+    for (const [method, origin] of [['GET','https://example.org'], ['OPTIONS','null'], ['POST',null]]) {
+      const result = await fetch(baseUrl + '/api/health', {method, headers:origin ? {origin} : {}});
+      assert.equal(result.status,403);
+    }
+    const checkHost = await new Promise((resolve, reject) => {
+      const req = require('node:http').get(baseUrl + '/api/health', {headers:{Host:'example.org:' + info.httpPort}}, res => {
+        res.resume();
+        resolve(res.statusCode);
+      });
+      req.on('error', reject);
+    });
+    assert.equal(checkHost, 403);
+    const foreign = new WebSocket('ws://127.0.0.1:' + info.wsPort, {origin:'https://example.org'});
+    await new Promise((resolve,reject) => {
+      foreign.once('open', () => { foreign.close(); reject(new Error('Foreign origin accepted')); });
+      foreign.once('error', error => /401|403/.test(error.message) ? resolve() : reject(error));
+    });
     const health = await healthRes.json();
     assert.equal(health.status, 'ok');
     assert.equal(health.calibrated, false);
@@ -91,7 +108,7 @@ test('E2E: HTTP APIs, calibration broadcast, ping/pong, and mock_player UDP -> W
     assert.ok(catalog.counts.missions > 100);
 
     // 3. Connect WebSocket client to the bound port
-    ws = new WebSocket(`ws://127.0.0.1:${info.wsPort}`);
+    ws = new WebSocket(`ws://127.0.0.1:${info.wsPort}`, {origin:baseUrl});
     await new Promise((resolve, reject) => {
       ws.once('open', resolve);
       ws.once('error', reject);
@@ -107,7 +124,7 @@ test('E2E: HTTP APIs, calibration broadcast, ping/pong, and mock_player UDP -> W
     // 5. Reject collinear calibration via POST /api/calibration
     const badCalRes = await fetch(`${baseUrl}/api/calibration`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { Origin: baseUrl, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         points: [
           { game: { x: 0, y: 0 }, map: { u: 0.1, v: 0.1 } },
@@ -124,7 +141,7 @@ test('E2E: HTTP APIs, calibration broadcast, ping/pong, and mock_player UDP -> W
     const calBroadcastPromise = waitForWsMessage(ws, (m) => m.type === 'calibration_updated');
     const calRes = await fetch(`${baseUrl}/api/calibration`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { Origin: baseUrl, 'Content-Type': 'application/json' },
       body: JSON.stringify({ points: DEFAULT_CALIBRATION_POINTS }),
     });
     assert.equal(calRes.status, 200);

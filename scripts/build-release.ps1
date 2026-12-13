@@ -77,6 +77,11 @@ if ($IncludeNode) {
     Write-Host ("Bundled node.exe: {0:N1} MB" -f ((Get-Item -LiteralPath $nodeSrc).Length / 1MB))
 }
 
+# Generate localized user guides
+$ptBrGuide = Join-Path $root 'GUIA-PT-BR.md'
+if (-not (Test-Path -LiteralPath $ptBrGuide)) { throw "Missing Brazilian Portuguese guide: $ptBrGuide" }
+Copy-Item -LiteralPath $ptBrGuide -Destination (Join-Path $stageDir 'GUIA-PT-BR.md') -Force
+
 # Generate clean Russian user guide
 $readmeText = @"
 LootGoblin Tracker (VODKA & LARPCity) — Инструкция по запуску
@@ -102,7 +107,7 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
    Уже настроенный Save Garage распознаётся автоматически. Трекер читает последний сюжетный слот.
    Проверка сохранения выполняется при запуске и каждые 5 секунд.
    В новом профиле для импорта включите «Синхронизация с игрой».
-   Варианты автомобилей Standout отмечаются вручную.
+   Standout засчитываются по известным идентификаторам вариантов в справочнике и гараже.
    После автосохранения прогресс обновляется. Часть достижений отмечается вручную.
 
 По желанию:
@@ -126,6 +131,7 @@ foreach ($personal in @('server\config.json', 'server\calibration.json', 'server
 # Include a read-only save reader and a precomputed catalog for machines without Python.
 Copy-DirRecursive "runtime\python"
 Copy-DirRecursive "vendor\save-garage\engine"
+Copy-DirRecursive "vendor\gta6-leonida-map-data\data"
 foreach ($notice in @('LICENSE', 'NOTICE', 'CREDITS.md')) {
     Copy-ItemExact "vendor\save-garage\$notice"
 }
@@ -163,8 +169,6 @@ $vendorFiles = @(
     "vendor\gta6-weapons-data\card_map.json",
     "vendor\gta6-weapons-data\extra_collectibles.json",
     "vendor\gta6-weapons-data\source_choices.json",
-    "vendor\gta6-leonida-map-data\data\gta-6-markers.json",
-    "vendor\gta6-leonida-map-data\data\completion-100-thresholds.json",
     "vendor\gta6-hash-database\data\save\collectibles.tsv",
     "vendor\gta6-hash-database\data\save\vehicle_compendium.tsv",
     "vendor\gta6-hash-database\data\save\gang_operations.tsv",
@@ -172,16 +176,34 @@ $vendorFiles = @(
     "vendor\gta6-hash-database\data\save\missions_and_tasks.tsv",
     "vendor\gta6-hash-database\data\save\items.tsv",
     "vendor\gta6-hash-database\data\game\vehicles.tsv",
+    "vendor\gta6-native-db\names\vehicle_presets.tsv",
     "vendor\gta6-native-db\names\vehicles.tsv"
 )
 foreach ($vf in $vendorFiles) {
-    Copy-ItemExact $vf
+    $vendorSrc = Join-Path $root $vf
+    if (Test-Path -LiteralPath $vendorSrc) {
+        Copy-ItemExact $vf
+    } elseif ($vf -eq "vendor\gta6-native-db\names\vehicle_presets.tsv" -and
+        (Test-Path -LiteralPath (Join-Path $root "vendor\gta6-native-db\names\vehicles.tsv"))) {
+        Write-Host "Optional preset-name table unavailable; using vehicles.tsv fallback."
+    } else {
+        $dashboardFallback = Join-Path $root ('dashboard\' + [System.IO.Path]::GetFileName($vf))
+        if (Test-Path -LiteralPath $dashboardFallback) {
+            $dst = Join-Path $stageDir $vf
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
+            Copy-Item -LiteralPath $dashboardFallback -Destination $dst -Force
+        } else {
+            throw "Missing required runtime dataset: $vendorSrc"
+        }
+    }
 }
 
-$meta = & $reader -B (Join-Path $stageDir 'server\save_parser_bridge.py') --catalog-meta
+$engineDir = (Join-Path $stageDir 'vendor\save-garage\engine').Replace('\', '\\')
+$bridgePath = (Join-Path $stageDir 'server\save_parser_bridge.py').Replace('\', '\\')
+$meta = & $reader -B -c "import sys, runpy; sys.path.insert(0, r'$engineDir'); sys.argv = [r'$bridgePath', '--catalog-meta']; runpy.run_path(sys.argv[0], run_name='__main__')"
 if ($LASTEXITCODE) { throw 'Could not load packaged save reader' }
 $catalog = $meta | ConvertFrom-Json
-if (!$catalog.ok -or !$catalog.animals.Count -or !$catalog.sideMissions.Count -or $catalog.trophies.Count -ne 55) {
+if (!$catalog.ok -or !$catalog.animals.Count -or !$catalog.sideMissions.Count -or $catalog.trophies.Count -ne 55 -or $catalog.standouts.Count -lt 200 -or $catalog.extraCollectibles.Count -ne 151) {
     throw 'Incomplete extended catalog in release'
 }
 [System.IO.File]::WriteAllText((Join-Path $stageDir 'server\extended_catalog.json'), $meta, [System.Text.UTF8Encoding]::new($false))

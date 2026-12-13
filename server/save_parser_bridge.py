@@ -16,6 +16,9 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SAVE_GARAGE_ENGINE = REPO_ROOT / "vendor" / "save-garage" / "engine"
+# The portable installer places Save Garage's Python package under server/engine.
+if not SAVE_GARAGE_ENGINE.is_dir():
+    SAVE_GARAGE_ENGINE = Path(__file__).resolve().parent / "engine"
 if str(SAVE_GARAGE_ENGINE) not in sys.path:
     sys.path.insert(0, str(SAVE_GARAGE_ENGINE))
 
@@ -38,14 +41,110 @@ def norm_hash(val):
     return None
 
 
+def standout_presets():
+    """Join compendium and garage preset IDs. A base model never proves a variant."""
+    import standout
+
+    presets = {}
+    aliases = {}
+    table = REPO_ROOT / "vendor/gta6-native-db/names/vehicle_presets.tsv"
+    if not table.is_file():
+        table = REPO_ROOT / "vendor/gta6-native-db/names/vehicles.tsv"
+    rows = []
+    if table.is_file():
+        with table.open(encoding="utf-8-sig") as src:
+            rows = list(csv.DictReader(src, delimiter="\t"))
+    plain = {}
+    for row in rows:
+        if "name" in row and "joaat" in row:
+            plain[row["name"]] = norm_hash(row["joaat"])
+    for row in rows:
+        if "name" not in row or "joaat" not in row or "display" not in row:
+            continue
+        key = plain.get(row["name"].removeprefix("vehiclepreset_"))
+        if key and row["display"]:
+            presets[key] = row["display"]
+            aliases[norm_hash(row["joaat"])] = key
+    for (_, preset), recipe in {**standout.RECIPES, **standout.GAME, **standout.CALLED}.items():
+        key = norm_hash(preset)
+        presets.setdefault(key, recipe["name"].replace(chr(0xfffd), "'"))
+        aliases[key] = key
+    # Current Save Garage stores its game configuration presets in garagevariants.
+    for (_, preset), recipe in {**standout.CONFIG_LOOKS, **standout.MISSION}.items():
+        key = norm_hash(preset)
+        presets.setdefault(key, recipe["name"].replace(chr(0xfffd), "'"))
+        aliases[key] = key
+
+    # The native database spells this same garage preset "reset1" instead of "preset1".
+    if presets.get("d46930c2") == presets.get("f7f4b8ee") == "Independence Boomazoom":
+        del presets["d46930c2"]
+        aliases["d46930c2"] = aliases["044a4c13"] = "f7f4b8ee"
+    return presets, aliases
+
+
+def standout_catalog():
+    presets, _ = standout_presets()
+
+    def title(name):
+        return " ".join(name.casefold().replace(chr(8217), "'").split())
+
+    labels = {}
+    for key, name in presets.items():
+        labels.setdefault(title(name), []).append(key)
+    # Explicit map titles only. A model or nearby location alone is ambiguous.
+    map_titles = {
+        "pfister growler (vanessa's)": "vanessa's growler",
+        "invetero coquette classic (raul's)": "raul's coquette classic",
+        "peacock sovereign (motorcycle)": "peacock sovereign",
+        "tormentor street blazer (atv)": "tormentor street blazer",
+        "karin cheshire rebel (barn find)": "cheshire rebel",
+        "nagasaki hung carbos rs": "hung carbon rs",
+        "benefactor nightlight schafer": "nightlight schafter",
+        "squalo street art": "street art squalo",
+        "imponte ruiner turbo": "turbo ruiner",
+        "mer-can outlaw love buggy": "love buggy outlaw",
+        "driveshaft legends: marshall": "driveshaft marshall",
+        "annis elegy (drift)": "drifter elegy",
+    }
+    locations = {key: [] for key in presets}
+    pois = REPO_ROOT / "vendor/gta6-weapons-data/extra_pois.json"
+    for point in json.loads(pois.read_text(encoding="utf-8-sig")):
+        if point.get("subcat") != "standouts":
+            continue
+        name = title(point["name"]).replace('"', '')
+        name = map_titles.get(name, name)
+        matches = [k for label, keys in labels.items() if name == label or name.endswith(" " + label) for k in keys]
+        if len(matches) == 1:
+            locations[matches[0]].append(point["id"])
+    return [{"id": key, "label": name, "locations": locations[key]} for key, name in presets.items()]
+
+
+def additional_collectibles():
+    import collectibles2 as coll
+
+    rows = []
+    for group, keys in [("Scan targets", coll.SCAN146), ("Ocio doubloons", coll.DOUBLOONS_OCIO),
+                        ("Unidentified reading material", coll.MAGAZINE_UNNAMED.values())]:
+        for index, key in enumerate(keys, 1):
+            label = "Underwater discovery" if key in coll.UNDERWATER_KNOWN else group
+            rows.append({"id": norm_hash(key), "group": group, "label": f"{label} #{index}"})
+    return rows
+
+
 def extract_from_jsav_bytes(jsav_bytes):
     items = []
+    unnamed = []
+    _, preset_ids = standout_presets()
+    found_presets = set()
     seen = set()
     gang_details = {}
     explored_regions = {"visited": [], "visitedCount": 0, "totalNamed": 52, "revealedCells": 0, "totalCells": 889}
 
     def add_item(raw_hash, category, name=None, extra=None):
         h = norm_hash(raw_hash)
+        if category == "vehicles" and h in preset_ids:
+            found_presets.add(preset_ids[h])
+            return
         if not h or h in seen:
             return
         seen.add(h)
@@ -91,12 +190,23 @@ def extract_from_jsav_bytes(jsav_bytes):
 
         try:
             tables = coll._tables(fl.Save(jsav_bytes).text(coll.SEC))
+            unnamed = sorted(norm_hash(k) for k in coll._unnamed_unique(tables))
             for name, table in tables.items():
                 for key, positions in table["pos"].items():
                     if any(coll._entry(tables, name, i)[1] in (coll.DONE, coll.RETURNED) for i in positions):
                         add_item(key, "collectible")
         except (fl.FeatureError, KeyError, ValueError, IndexError):
             print("Collectible table unavailable", file=sys.stderr)
+
+        try:
+            import garage
+            vehicles = garage._view(fl.Save(jsav_bytes).text(garage.SEC_INV))["vehicles"]
+            for row in vehicles:
+                preset = norm_hash(row["cols"][garage.V_PRESET])
+                if preset in preset_ids:
+                    found_presets.add(preset_ids[preset])
+        except (fl.FeatureError, KeyError, ValueError, IndexError, TypeError):
+            print("Garage inventory unavailable", file=sys.stderr)
 
     # 2. Direct JSON extraction for collectibles, robberies, gangs, and vehicles
     try:
@@ -325,7 +435,9 @@ def extract_from_jsav_bytes(jsav_bytes):
                             keys = {norm_hash(r["compendium_key"]) for r in csv.DictReader(src, delimiter="\t")}
                         for entry in grp.get("otherListed") or []:
                             key = norm_hash(entry.get("id"))
-                            if key and key in keys and (entry.get("flag") or 0) & 1:
+                            if key in preset_ids and (entry.get("flag") or 0) & 1:
+                                found_presets.add(preset_ids[key])
+                            elif key and key in keys and (entry.get("flag") or 0) & 1:
                                 extended_progress[gname].append(key)
                         for key in extended_progress[gname]:
                             add_item(key, "vehicles")
@@ -352,6 +464,8 @@ def extract_from_jsav_bytes(jsav_bytes):
     except Exception:
         pass
 
+    extended_progress["standouts"] = sorted(found_presets)
+    extended_progress["unnamedCollectibles"] = unnamed
     return items, checklist_summary, gang_details, explored_regions, extended_progress
 
 
@@ -640,6 +754,8 @@ def build_catalog_meta():
         "trophies": trophies_out,
         "animals": animals_out,
         "vehicles": vehicles_out,
+        "standouts": standout_catalog(),
+        "extraCollectibles": additional_collectibles(),
         "weapons": {"unique": unique_weapons_out, "standard": standard_weapons_out},
         "sideMissions": side_missions_out,
     }

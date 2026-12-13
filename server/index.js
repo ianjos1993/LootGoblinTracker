@@ -41,7 +41,7 @@ const DEFAULT_WS_PORT = 8765;
 const DEFAULT_UDP_PORT = 8766;
 const DEFAULT_CMD_UDP_PORT = 8767;
 const DEFAULT_DASHBOARD_DIR = path.resolve(__dirname, '..', 'dashboard');
-const APP_VERSION = '1.3.3';
+const APP_VERSION = '1.3.4';
 const GITHUB_RELEASE_LATEST_URL = 'https://api.github.com/repos/Matotoru/LootGoblinTracker/releases/latest';
 const GITHUB_RELEASES_LIST_URL = 'https://api.github.com/repos/Matotoru/LootGoblinTracker/releases?per_page=10';
 
@@ -137,15 +137,26 @@ const MIME_TYPES = {
   '.wasm': 'application/wasm',
 };
 
-function setCorsHeaders(res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+function isLoopback(address) {
+  return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(address);
+}
+
+// Compare against the actual listening interface, never a caller-provided base URL.
+function trustedDashboard(req, dashboardPort, websocket = false) {
+  const local = req.socket.localAddress?.replace(/^::ffff:/, '');
+  const hosts = isLoopback(local) ? ['127.0.0.1', 'localhost'] : [local];
+  const { host, origin } = req.headers;
+  if (!dashboardPort || !local || req.headers['sec-fetch-site'] === 'cross-site') return false;
+  return hosts.some(name => {
+    const authority = (port) => port === 80 ? name : name + ':' + port;
+    if (host !== authority(req.socket.localPort)) return false;
+    if (origin === undefined) return !websocket && ['GET', 'HEAD'].includes(req.method);
+    return origin === 'http://' + authority(dashboardPort);
+  });
 }
 
 function sendJson(res, statusCode, payload) {
   const body = JSON.stringify(payload);
-  setCorsHeaders(res);
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': Buffer.byteLength(body),
@@ -304,7 +315,10 @@ function createServer(options = {}) {
 
   // WebSocket server (binds on options.bindHost || host so LAN companion devices can connect)
   const bindHost = options.bindHost || host;
-  const wss = new WebSocketServer({ host: bindHost, port: wsPort });
+  const wss = new WebSocketServer({
+    host: bindHost, port: wsPort, maxPayload: 8192,
+    verifyClient: ({req}) => trustedDashboard(req, httpServer.address()?.port, true),
+  });
 
   function broadcast(payload) {
     const encoded = JSON.stringify(payload);
@@ -409,7 +423,7 @@ function createServer(options = {}) {
     if (fs.existsSync(catalogFile)) {
       try {
         const parsed = JSON.parse(fs.readFileSync(catalogFile, 'utf8'));
-        if (parsed.ok && ['animals', 'sideMissions', 'trophies'].every(k => parsed[k]?.length)) {
+        if (parsed.ok && ['animals', 'sideMissions', 'trophies', 'standouts', 'extraCollectibles'].every(k => parsed[k]?.length)) {
           extendedCatalogCache = parsed;
           return Promise.resolve(parsed);
         }
@@ -485,7 +499,8 @@ function createServer(options = {}) {
     }
 
     if (notify && nextKey !== prevKey && (res.status === 'updated' || res.status === 'locked')) {
-      broadcast({ type: 'plugin_sync', ...res });
+      broadcast({ type: 'plugin_sync', ...res,
+        lockedFiles: res.lockedFiles.map(({file, code}) => ({file, code})) });
     }
     return res;
   }
@@ -496,6 +511,7 @@ function createServer(options = {}) {
   }
 
   wss.on('connection', (ws) => {
+    ws.on('error', () => ws.terminate());
     ws.on('message', (data) => {
       let msg;
       try {
@@ -682,14 +698,24 @@ function createServer(options = {}) {
 
     const ext = path.extname(targetPath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-    setCorsHeaders(res);
     res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': 'no-cache' });
+    if (ext === '.html') {
+      const html = fs.readFileSync(targetPath, 'utf8')
+        .replace('<meta name="lootgoblin-ws-port" content="8765" />', `<meta name="lootgoblin-ws-port" content="${wsPort}" />`);
+      res.end(html);
+      return;
+    }
     fs.createReadStream(targetPath).pipe(res);
   }
 
   // HTTP Server
   const httpServer = http.createServer(async (req, res) => {
-    setCorsHeaders(res);
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    res.setHeader('X-Frame-Options', 'DENY');
+    if (!trustedDashboard(req, req.socket.localPort)) {
+      sendJson(res, 403, {error:'Use the tracker dashboard.'});
+      return;
+    }
     if (req.method === 'OPTIONS') {
       res.writeHead(204);
       res.end();
@@ -705,6 +731,12 @@ function createServer(options = {}) {
     }
 
     const pathname = parsedUrl.pathname;
+    const remote = !isLoopback(req.socket.remoteAddress);
+    if (remote && (pathname.startsWith('/api/vodka/') || pathname.startsWith('/api/app/') ||
+        !['GET', 'HEAD'].includes(req.method))) {
+      sendJson(res, 403, {error:'Open Setup on the tracker PC.'});
+      return;
+    }
 
     if (req.method === 'GET' && pathname === '/api/health') {
       const httpAddr = httpServer.address();
@@ -724,8 +756,7 @@ function createServer(options = {}) {
         calibrated: Boolean(calibration && calibration.calibrated),
         telemetryCount,
         trackedCount: progressByHash.size,
-        saveWatcher: saveWatcher.getStatus(),
-        pluginSync: pluginSyncState,
+        ...(remote ? {} : {saveWatcher: saveWatcher.getStatus(), pluginSync: pluginSyncState}),
       });
       return;
     }
@@ -890,23 +921,11 @@ function createServer(options = {}) {
     }
 
     if (req.method === 'GET' && pathname === '/api/progress') {
-      sendJson(res, 200, getProgressSnapshot());
+      sendJson(res, 200, remote ? clientProgress() : getProgressSnapshot());
       return;
     }
 
     // --- VODKA Zero-CLI Setup, Deploy, Diagnostics, ViceTrace & Companion APIs ---
-    if (req.method === 'POST' && ['/api/saves/connect', '/api/vodka/config'].includes(pathname)) {
-      // Only a deliberate same-origin action from the local setup page can enable this import.
-      const port = httpServer.address().port;
-      const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
-      const allowed = ['127.0.0.1', 'localhost'].some(name =>
-        req.headers.origin === 'http://' + name + ':' + port && req.headers.host === name + ':' + port);
-      if (!local || !allowed) {
-        sendJson(res, 403, { ok: false, error: 'Open Setup on the tracker PC.' });
-        return;
-      }
-    }
-
     if (req.method === 'POST' && pathname === '/api/saves/connect') {
       if (req.headers['x-save-import'] !== 'connect' || !enableSaveWatcher) {
         sendJson(res, 403, { ok: false, error: 'Open Setup on the tracker PC.' });
